@@ -139,7 +139,7 @@ Als Nächstes die Punkte unter «Offen».
     kontrolliert Datei, Grösse und Alternativtext. Viele Knoten (Teiler, Ersatzquelle, RC) brauchen eine Schaltung.
 13. **Ablage und Formelbuch verknüpfen:** beim Hochladen die nötigen Formeln wählen (`linked_formula_ids`), auf der
     Knotenseite die passenden Prüfungen zeigen (nur mit Login).
-14. **Semesterplaner einbinden** (erledigt, PR folgt; Doku in `docs/SEMESTERPLANER.md`).
+14. **Semesterplaner einbinden** (erledigt, PR `simonbruder-hub/study-hub#9`; Doku in `docs/SEMESTERPLANER.md`).
 
 ## Technische Hinweise
 
