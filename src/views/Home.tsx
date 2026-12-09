@@ -8,6 +8,7 @@ export function Home() {
         <p class="lead">
           Ein Formelbuch mit Erklärungen und Formelsammlungen zum Drucken. Dazu eine Ablage für Formelsammlungen,
           Probeprüfungen und alte Prüfungen: Wer mit alten Prüfungen lernt, lernt auf dem richtigen Niveau.
+          Und ein Semesterplaner, der aus den aktuellen Stundenplänen deinen Wochenplan zusammenstellt.
         </p>
         <p class="link-row">
           <a class="btn btn-primary" href={href('/explorer')}>Zum Formelbuch</a>
@@ -29,6 +30,11 @@ export function Home() {
         <a class="card card-link" href={href('/pruefung')}>
           <h2>Formelsammlung drucken</h2>
           <p>Pro Modul oder mit eigener Auswahl, auf A4 in zwei oder drei Spalten.</p>
+        </a>
+        <a class="card card-link" href="./planer/">
+          <h2>Semesterplaner</h2>
+          <p>Module suchen und den Stundenplan fürs Semester zusammenstellen: Konflikte sehen, Pläne vergleichen,
+            in den Kalender exportieren. Die Stundenpläne kommen stündlich frisch dazu.</p>
         </a>
       </section>
 

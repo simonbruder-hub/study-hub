@@ -1,0 +1,497 @@
+/*
+ * Basis: Reset, Grundtypografie und gemeinsame Bausteine
+ * ───────────────────────────────────────────────────────
+ * Verwendet nur semantische Variablen. Farben, Schrift und Formen setzt das
+ * aktive Design (src/styles/designs/<id>.css), Abstände und Masse tokens.css.
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scrollbar-gutter: stable;
+  /* Flache Scrollbalken in den Designfarben (vererbt an alle Scrollbereiche) */
+  scrollbar-color: var(--line-control) transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+/* Seite hinter offenen Dialogen scrollt nicht mit */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  letter-spacing: var(--track-body);
+  font-optical-sizing: auto;
+  font-kerning: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Papierkorn: feste, nicht klickbare Ebene über allen Flächen.
+   Dialoge liegen in der obersten Ebene darüber und tragen das Korn selbst (BaseDialog). */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-grain);
+  pointer-events: none;
+  background-image: var(--grain);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-weight: var(--fw-head);
+  line-height: var(--lh-head);
+  letter-spacing: var(--track-head);
+  text-wrap: balance;
+}
+p,
+ol,
+ul,
+dl,
+dd,
+figure {
+  margin: 0;
+}
+ol,
+ul {
+  padding: 0;
+  list-style: none;
+}
+p {
+  text-wrap: pretty;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+}
+a:hover {
+  color: var(--accent-text);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Typografische Bausteine ---------- */
+
+/* Nummerierung 01, 02 … */
+.num {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--fw-medium);
+  color: var(--ink-3);
+  letter-spacing: 0;
+}
+
+/* Abschnittskopf «01  Titel» */
+.kicker {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-3);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--track-label);
+  color: var(--ink);
+}
+
+.meta {
+  font-size: var(--fs-sm);
+  color: var(--ink-3);
+}
+
+/* Linienpfeil (Arrow.vue) */
+.arrow {
+  width: 1em;
+  height: 1em;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: square;
+  vertical-align: -0.125em;
+  transition: transform var(--t-fast) var(--ease);
+}
+.arrow-left {
+  rotate: 180deg;
+}
+.arrow-down {
+  rotate: 90deg;
+}
+.arrow-up {
+  rotate: -90deg;
+}
+.btn:hover .arrow-right,
+a:hover .arrow-right {
+  transform: translateX(2px);
+}
+
+/* ---------- Buttons ---------- */
+/* Standard: Aussehen aus dem Design (--button-*). .primary = Akzent, .ink = gefüllt, .quiet = nur Text */
+.btn {
+  --btn-bg: var(--button-bg);
+  --btn-fg: var(--ink);
+  --btn-line: var(--button-line);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: var(--control-h);
+  padding: 0 var(--s-4);
+  border: var(--rule-w) solid var(--btn-line);
+  border-radius: var(--radius-control);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-size: var(--fs-ui);
+  font-weight: var(--fw-medium);
+  line-height: 1.15;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--t-fast) var(--ease),
+    border-color var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease);
+}
+.btn:hover {
+  --btn-bg: var(--button-hover);
+}
+.btn:active {
+  --btn-bg: var(--button-active);
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.btn.primary {
+  --btn-bg: var(--accent);
+  --btn-fg: var(--on-accent);
+  --btn-line: var(--accent);
+}
+.btn.primary:hover,
+.btn.primary:active {
+  --btn-bg: var(--accent-hover);
+  --btn-line: var(--accent-hover);
+}
+.btn.ink {
+  --btn-bg: var(--fill);
+  --btn-fg: var(--on-fill);
+  --btn-line: var(--fill);
+}
+.btn.ink:hover,
+.btn.ink:active {
+  --btn-bg: var(--fill-hover);
+  --btn-line: var(--fill-hover);
+}
+.btn.quiet {
+  --btn-bg: transparent;
+  --btn-line: transparent;
+}
+.btn.quiet:hover {
+  --btn-bg: var(--tint);
+}
+.btn.quiet:active {
+  --btn-bg: var(--tint-strong);
+}
+.btn.danger {
+  --btn-fg: var(--signal-text);
+  --btn-line: var(--signal);
+}
+.btn.sm {
+  min-height: 32px;
+  padding: 0 var(--s-3);
+  font-size: var(--fs-sm);
+}
+@media (pointer: coarse) {
+  .btn.sm {
+    min-height: 40px;
+  }
+}
+.btn.square {
+  width: var(--control-h);
+  padding: 0;
+}
+.btn.block {
+  width: 100%;
+}
+/* Typografische Zeichen statt Icons: + − × */
+.glyph {
+  font-size: 1.3em;
+  font-weight: var(--fw-regular);
+  line-height: 1;
+}
+
+/* ---------- Felder ---------- */
+.field {
+  display: grid;
+  gap: var(--s-2);
+}
+.field-label {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  color: var(--ink-2);
+}
+.input,
+.select {
+  width: 100%;
+  min-height: var(--control-h);
+  padding: 0 var(--s-3);
+  border: var(--rule-w) solid var(--line-control);
+  border-radius: var(--radius-control);
+  background-color: var(--surface);
+  color: var(--ink);
+  transition: border-color var(--t-fast) var(--ease);
+}
+.input::placeholder {
+  color: var(--ink-3);
+  opacity: 1;
+}
+.input:hover,
+.select:hover {
+  border-color: var(--ink);
+}
+.input:focus,
+.select:focus {
+  outline: 2px solid var(--focus);
+  outline-offset: -1px;
+  border-color: var(--focus);
+}
+.input[aria-invalid="true"] {
+  border-color: var(--signal);
+  outline-color: var(--signal);
+}
+textarea.input {
+  min-height: 96px;
+  padding: var(--s-3);
+  line-height: var(--lh-body);
+  resize: vertical;
+}
+.select {
+  appearance: none;
+  padding-right: 40px;
+  background-image: var(--select-caret);
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  cursor: pointer;
+}
+
+/* ---------- Umschalter (Filter) ---------- */
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 32px;
+  padding: 0 var(--s-3);
+  border: var(--rule-w) solid var(--toggle-line);
+  border-radius: var(--radius-control);
+  background: var(--button-bg);
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-regular);
+  line-height: 1.15;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--t-fast) var(--ease),
+    border-color var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease);
+}
+@media (pointer: coarse) {
+  .toggle {
+    min-height: 40px;
+  }
+}
+.toggle:hover {
+  border-color: var(--ink);
+}
+.toggle[aria-pressed="true"],
+.toggle:has(input:checked) {
+  background: var(--fill);
+  border-color: var(--fill);
+  color: var(--on-fill);
+}
+.toggle:has(input:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Umschaltgruppe mit durchgehender Linie (Woche | Liste) */
+.seg {
+  display: inline-flex;
+  border: var(--rule-w) solid var(--ink);
+  border-radius: var(--radius-group);
+}
+.seg > button {
+  min-height: 32px;
+  padding: 0 var(--s-3);
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  cursor: pointer;
+}
+.seg > button + button {
+  border-left: var(--rule-w) solid var(--ink);
+}
+.seg > button:hover {
+  background: var(--tint);
+}
+.seg > button[aria-pressed="true"] {
+  background: var(--fill);
+  color: var(--on-fill);
+}
+@media (pointer: coarse) {
+  .seg > button {
+    min-height: 40px;
+  }
+}
+
+/* ---------- Kennzeichen ---------- */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  height: 20px;
+  padding: 0 5px;
+  border: var(--rule-w) solid var(--line-control);
+  border-radius: var(--radius-tag);
+  color: var(--ink-2);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+  line-height: 1;
+  letter-spacing: var(--track-label);
+  white-space: nowrap;
+}
+.tag.ink {
+  background: var(--fill);
+  border-color: var(--fill);
+  color: var(--on-fill);
+}
+.tag.signal {
+  background: var(--signal);
+  border-color: var(--signal);
+  color: var(--on-signal);
+}
+
+.kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 4px;
+  border: var(--rule-w) solid var(--line-control);
+  border-radius: var(--radius-control);
+  color: var(--ink-3);
+  font-size: var(--fs-xs);
+  line-height: 1;
+}
+
+/* Feine Trennlinie */
+.rule {
+  height: 0;
+  margin: 0;
+  border: 0;
+  border-top: var(--rule-w) solid var(--rule);
+}
+
+/* ---------- Modulfarbe ----------
+ * Komponenten setzen pro Modul --hue (0 bis 345). Swiss ignoriert den Farbton und
+ * zeichnet alle Module in Anthrazit. Ein farbiges Design überschreibt diese Regel, z. B.
+ *   :root[data-design="farbe"] .mod-color { --mod-bg: oklch(0.93 0.05 var(--hue)); … }
+ */
+.mod-color {
+  --mod-bg: var(--ev-bg);
+  --mod-fg: var(--ev-fg);
+  --mod-meta: var(--ev-meta);
+  --mod-line: var(--ev-line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (forced-colors: active) {
+  body::after {
+    display: none;
+  }
+}
+
+/* ---------- Druck ---------- */
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 10mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  body::after {
+    display: none;
+  }
+  .no-print {
+    display: none !important;
+  }
+}

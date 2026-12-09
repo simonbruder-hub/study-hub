@@ -374,7 +374,8 @@ verborgen. Für Mails an alle Studierenden braucht Supabase einen eigenen Mail-V
 ## 4. Frontend
 
 Gleicher Stack wie Lernlabor und Kochbuch: Vite, Preact mit Signals, TypeScript, PWA und Hash-Routing
-(`#/pfad?schluessel=wert`, läuft auf GitHub Pages ohne Server). KaTeX kommt mit dem Formelbuch dazu.
+(`#/pfad?schluessel=wert`, läuft auf GitHub Pages ohne Server). KaTeX kommt mit dem Formelbuch dazu. Ausnahme ist
+der Semesterplaner: eine eigene Seite mit Vue (siehe unten und `docs/SEMESTERPLANER.md`).
 
 ### Adressen
 
@@ -391,11 +392,12 @@ Gleicher Stack wie Lernlabor und Kochbuch: Vite, Preact mit Signals, TypeScript,
 | `#/pruefung?modul=et-grundlagen` | Formelsammlung eines Moduls, bereit zum Drucken | 3 |
 | `#/pruefung?k=ohmsches-gesetz,rc-laden` | eigene Auswahl; die Adresse lässt sich teilen und speichern | 3 |
 | `#/labor?bsp=rc` | Lernlabor-Baukasten | 4 |
+| `planer/` | Semesterplaner, eigene Seite: Module suchen, Wochenplan, Konflikte, Pläne, Export; geteilte Pläne als `planer/#s=...` | 14 |
 
 ### Ordner und Komponenten
 
 ```text
-web/                             index.html und Icons (Wurzel für Vite, Build nach dist/app)
+web/                             index.html und Icons (Wurzel für Vite, Build nach dist/app); planer/index.html
 src/
   main.tsx, App.tsx, router.ts   Start, Rahmen mit Navigation, Hash-Routing (wie Lernlabor)
   lazy.tsx                       lädt Teile der App erst bei Bedarf
@@ -417,6 +419,8 @@ src/
   learn/                         Aufgabe 6: PromptButton.tsx, prompt.ts, Videos.tsx, SliderGraph.tsx
   sim/                           Aufgaben 4 und 5: Simulation.tsx wählt nach tool; Rechenkern und Baukasten aus dem Lernlabor
   styles/app.css, formelbuch.css
+  planer/                        Semesterplaner (Aufgabe 14) in Vue: main.ts, App.vue, components/, domain/ (Termine,
+                                 Konflikte, Teilen, Export), data/ (API und Dateien), state/, styles/designs/
 supabase/                        schema.sql, README.md, test/
 tests/e2e/                       Abläufe der Ablage im Demo-Build (Playwright)
 ```
@@ -441,6 +445,12 @@ tests/e2e/                       Abläufe der Ablage im Demo-Build (Playwright)
   Herunterladen.
 - KI-Prompt: eine Standardvorlage mit Platzhaltern (`{title}`, `{latex}`, `{level}`, `{variables}`), pro Knoten mit
   `learning_resources.prompt` überschreibbar.
+- Semesterplaner: eigene Seite `planer/` mit Vue 3, weil er schon fertig war und jede App ihr eigenes Design haben
+  darf (Swiss und Wald). Vite baut zwei Seiten, Preact gilt nur ausserhalb von `src/planer/`. Gemeinsam sind Manifest
+  (Eintrag «Semesterplaner» im App-Menü) und Service Worker; er speichert Seite und Code des Planers vorab. Die
+  Stundenpläne liegen als Dateien in `planer/daten/`: Der Workflow «GitHub Pages» holt sie stündlich mit
+  `scripts/planer-daten.mjs` (die API erlaubt keine Abrufe von fremden Seiten). Pläne und den letzten Stand speichert
+  der Planer im Browser (`studyhub.planer.*`), darum läuft er auch offline.
 - Ablage: Supabase, PDF.js und pdf-lib laden erst, wenn jemand die Ablage öffnet. Die PWA speichert vorab nur die
   Hülle der App (rund 75 KB); die Teile der Ablage kommen beim ersten Gebrauch in den Cache, denn die Ablage braucht
   ohnehin Netz.

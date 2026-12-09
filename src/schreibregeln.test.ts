@@ -7,11 +7,14 @@ import { describe, expect, it } from 'vitest';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const DIRS = ['src', 'web', 'docs', 'supabase', 'scripts', 'tests', '.github', 'inhalt', 'schema'];
 const FILES = ['README.md', 'CLAUDE.md', 'package.json', 'vite.config.ts', 'playwright.config.ts', '.gitignore', '.editorconfig'];
-const TEXT = /\.(md|ts|tsx|mjs|js|json|sql|sh|ya?ml|css|html|svg)$/;
+const TEXT = /\.(md|ts|tsx|vue|mjs|js|json|sql|sh|ya?ml|css|html|svg)$/;
+// Stundenpläne des Semesterplaners: Daten der API, geholt mit npm run planer:daten, nicht im Repo
+const SKIP = [join(root, 'web', 'public', 'planer', 'daten')];
 
 function walk(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
     const path = join(dir, name);
+    if (SKIP.includes(path)) return [];
     return statSync(path).isDirectory() ? walk(path) : TEXT.test(name) ? [path] : [];
   });
 }

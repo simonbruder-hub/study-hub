@@ -42,6 +42,8 @@ function Header() {
         <a href={href('/')} class={`nav-start${path === '/' ? ' is-on' : ''}`}>Start</a>
         <a href={href('/explorer')} class={isBook(path) ? 'is-on' : ''}>Formelbuch</a>
         <a href={href('/ablage')} class={path.startsWith('/ablage') ? 'is-on' : ''}>Ablage</a>
+        {/* Eigene Seite mit eigenem Design (Vue), darum ein normaler Link statt einer Adresse mit # */}
+        <a href="./planer/">Semesterplaner</a>
       </nav>
       <button type="button" class="btn-icon theme-btn" title={THEME_LABEL[theme.value]} aria-label={THEME_LABEL[theme.value]}
         onClick={() => (theme.value = THEME_NEXT[theme.value])}>

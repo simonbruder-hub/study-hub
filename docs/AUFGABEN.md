@@ -7,7 +7,9 @@ stehen in `CLAUDE.md` (lädt automatisch).
 
 Die Ablage (Aufgabe 2) und das Formelbuch (Aufgabe 3) sind gebaut. Das Formelbuch hat 24 Knoten zu Gleichstrom,
 Schaltvorgängen, Wechselstrom und Wärmelehre, dazu Explorer, Knotenseiten und Formelsammlungen zum Drucken. Die
-Website ist noch nicht eingeschaltet, Supabase noch nicht eingerichtet. Als Nächstes die Punkte unter «Offen».
+Website ist noch nicht eingeschaltet, Supabase noch nicht eingerichtet. Der Semesterplaner (Aufgabe 14) ist als eigene
+Seite `planer/` eingebunden; seine Stundenpläne holt der Workflow «GitHub Pages» stündlich, sobald die Website läuft.
+Als Nächstes die Punkte unter «Offen».
 
 ## Entscheide
 
@@ -76,12 +78,22 @@ Website ist noch nicht eingeschaltet, Supabase noch nicht eingerichtet. Als Näc
   Module mit Formeln; Name und Semester pflegt die Ablage, der Studienplan zeigt fehlende Kürzel an.
 - 03.11.2026 (Aufgabe 3): Formeln und Text schon beim Build als HTML (KaTeX, markdown-it), im Browser nur CSS und
   Schriften. Sinusgrössen mit dem Cosinus als Bezug, komplexe Zeiger als Effektivwertzeiger (mit Experten prüfen).
+- 09.12.2026 (Aufgabe 14): Der **Semesterplaner** (Nachbau des Modulplaners der Hochschule, bisher ein privates Projekt
+  von Simon) kommt öffentlich in den Study Hub, als eigene Seite `planer/` mit den Designs Swiss und Wald. Jede App im
+  Study Hub darf ihr eigenes Design haben.
+- 09.12.2026 (Aufgabe 14): Der Semesterplaner bleibt in Vue 3, als Ausnahme zum Stack mit Preact: eigene Seite, eigenes
+  Paket, die übrigen Seiten laden kein Vue. Gemeinsam sind Website, Manifest (Eintrag im App-Menü) und Service Worker.
+- 09.12.2026 (Aufgabe 14): Die Stundenpläne kommen von der öffentlichen Modulplaner-API. Sie erlaubt keine Abrufe von
+  fremden Seiten, darum holt der Workflow «GitHub Pages» sie stündlich und legt sie als Dateien in die Website
+  (`planer/daten/`), nie ins Repo. Unveränderte Versionen übernimmt er von der laufenden Seite.
+- 09.12.2026 (Aufgabe 14): Die Seite des Semesterplaners hat `noindex`, damit ihn in Suchmaschinen niemand für den
+  offiziellen Modulplaner hält.
 
 ## Offen
 
 1. In GitHub: Settings, Pages, Source «GitHub Actions», dann unter Actions den Workflow «GitHub Pages» neu starten (der
    erste Lauf nach dem Merge scheiterte, weil Pages noch aus war). Settings, Branches: Schutz für `main` (mergen nur mit
-   grüner CI).
+   grüner CI). Erst danach läuft der Workflow auch stündlich und holt die Stundenpläne für den Semesterplaner.
 2. Supabase einrichten (`supabase/README.md`): Projekt, Schema, Mail-Domain der Studierenden in `allowed_logins`,
    Code-Mails, Auth Hook, eigener Mail-Versand (SMTP), GitHub-Variablen `VITE_SUPABASE_URL` und
    `VITE_SUPABASE_ANON_KEY`. Danach mit echten Konten testen: Login, Hochladen, Freigabe, Ansicht, Melden. Die
@@ -92,6 +104,10 @@ Website ist noch nicht eingeschaltet, Supabase noch nicht eingerichtet. Als Näc
    `npm run dev`). Rückmeldungen als neue Aufgabe.
 6. Modul-Kürzel in `inhalt/module.yaml` (vorerst `ETG1`, `ETG2`, `LEL` aus der Demo) an die echten im Studienplan
    anpassen.
+7. Semesterplaner: Die Muster der Klassenkürzel in `src/planer/data/normalize.ts` (berufsbegleitend, englisch,
+   Kontext) hatte der erste Entwurf aus dem offiziellen Modulplaner übernommen, dessen Code unter AGPL-3.0 steht. Es sind
+   fünf kurze Regeln, die sich auch an den Daten ablesen lassen. Entscheiden, ob das so bleibt oder `src/planer/` unter
+   AGPL-3.0 kommt (das Repo hat noch keine Lizenz).
 
 ## Aufgaben
 
@@ -123,6 +139,7 @@ Website ist noch nicht eingeschaltet, Supabase noch nicht eingerichtet. Als Näc
     kontrolliert Datei, Grösse und Alternativtext. Viele Knoten (Teiler, Ersatzquelle, RC) brauchen eine Schaltung.
 13. **Ablage und Formelbuch verknüpfen:** beim Hochladen die nötigen Formeln wählen (`linked_formula_ids`), auf der
     Knotenseite die passenden Prüfungen zeigen (nur mit Login).
+14. **Semesterplaner einbinden** (erledigt, PR `simonbruder-hub/study-hub#9`; Doku in `docs/SEMESTERPLANER.md`).
 
 ## Technische Hinweise
 
@@ -130,5 +147,7 @@ Die meisten stehen in `CLAUDE.md`. Hier nur, was für spätere Aufgaben zählt:
 
 - Vorbild ist das Repo `simonbruder-hub/apps` (gleicher Stack, gleiche Arbeitsweise).
 - KaTeX 0.18, weil 0.16 eine Sicherheitswarnung hat. Das Lernlabor nutzt noch 0.16, beim Umzug beachten.
+- GitHub hält geplante Läufe an, wenn 60 Tage lang nichts im Repo passiert. Dann holt niemand mehr Stundenpläne, der
+  Semesterplaner zeigt das mit einem gelben Punkt («Abgeholt vor 3 Tagen»). Unter Actions den Workflow wieder einschalten.
 - pdf-lib ist nach ES5 übersetzt: `instanceof EncryptedPDFError` greift nicht, geschützte PDFs erkennt
   `src/vault/pdfcheck.ts` darum auch am Text der Meldung.

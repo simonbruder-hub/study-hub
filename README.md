@@ -1,13 +1,16 @@
 # study-hub
 
-Vernetztes Formelbuch und Ablage für Formelsammlungen, Probeprüfungen und alte Prüfungen, später mit Simulationen
-und Lernhilfen. Für das Studium, mit Fokus Elektrotechnik. Studentenprojekt, Arbeitsname.
+Vernetztes Formelbuch und Ablage für Formelsammlungen, Probeprüfungen und alte Prüfungen, dazu ein Semesterplaner,
+später mit Simulationen und Lernhilfen. Für das Studium, mit Fokus Elektrotechnik. Studentenprojekt, Arbeitsname.
 
 Stand: Das Formelbuch ist gebaut (Aufgabe 3): 24 Formeln zu Gleichstrom, Schaltvorgängen, Wechselstrom und
 Wärmelehre, je mit Erklärung, Gültigkeit und Beispiel, dazu Explorer, Analogien und Formelsammlungen zum Drucken,
 ohne Login und offline. Die Ablage ist ebenfalls gebaut (Aufgabe 2): Login mit der Mail-Adresse für Studierende,
 Stöbern nach Studiengang, Semester und Modul, Ansicht im Browser, Hochladen, Moderation mit Wasserzeichen, Melden und
 Einschätzung von Probeprüfungen. Sie wartet auf die Einrichtung von Supabase ([`supabase/README.md`](supabase/README.md)).
+Der Semesterplaner (Aufgabe 14) stellt aus den aktuellen Stundenplänen den Wochenplan zusammen: Module suchen,
+Konflikte sehen, Pläne vergleichen, teilen und als Kalender exportieren. Eigene Seite unter `planer/`, mit eigenem
+Design ([`docs/SEMESTERPLANER.md`](docs/SEMESTERPLANER.md)).
 
 Website: <https://simonbruder-hub.github.io/study-hub/>, sobald GitHub Pages eingeschaltet ist.
 
@@ -18,12 +21,14 @@ Website: <https://simonbruder-hub.github.io/study-hub/>, sobald GitHub Pages ein
 | [`docs/AUFGABEN.md`](docs/AUFGABEN.md) | Arbeitsweise, Entscheide, offene Fragen, Aufgaben |
 | [`docs/ARCHITEKTUR.md`](docs/ARCHITEKTUR.md) | Datenmodell, Relationen, Ablage mit Wasserzeichen, Aufbau des Frontends |
 | [`docs/INHALTE.md`](docs/INHALTE.md) | Formel-Knoten schreiben: Gliederung, Formeln, MyST-Teilmenge, Vorlage |
+| [`docs/SEMESTERPLANER.md`](docs/SEMESTERPLANER.md) | Semesterplaner: Daten, Aufbau, Designs, Bedienung |
 | [`src/`](src), [`web/`](web) | App (Vite, Preact, TypeScript, PWA); das Formelbuch in `src/data/`, `src/ui/` und `src/views/`, die Ablage in `src/vault/` |
 | [`supabase/`](supabase) | Schema der Ablage, Einrichtung, Tests der Regeln |
 | [`inhalt/`](inhalt) | Formel-Knoten (Markdown mit YAML-Kopf), Grössen, Themen, Module, Analogien |
 | [`schema/`](schema) | JSON-Schemas zu den Inhalten |
 | [`scripts/inhalt.mjs`](scripts/inhalt.mjs) | Prüfung der Inhalte, erzeugt die Daten für das Formelbuch (Text und Formeln mit [`scripts/myst.mjs`](scripts/myst.mjs) als HTML) |
-| [`tests/e2e/`](tests/e2e) | Abläufe von Formelbuch und Ablage im Browser (Playwright, Demo ohne Server) |
+| [`src/planer/`](src/planer), [`scripts/planer-daten.mjs`](scripts/planer-daten.mjs) | Semesterplaner (Vue) und das Skript, das seine Stundenpläne holt |
+| [`tests/e2e/`](tests/e2e) | Abläufe von Formelbuch, Ablage und Semesterplaner im Browser (Playwright, ohne Server) |
 
 Neuer Chat mit Claude: «Mach Aufgabe N aus docs/AUFGABEN.md.» Claude liest dazu `CLAUDE.md` automatisch.
 
@@ -33,6 +38,7 @@ Neuer Chat mit Claude: «Mach Aufgabe N aus docs/AUFGABEN.md.» Claude liest daz
 npm ci
 npm run dev        # App unter http://localhost:5175, lädt bei Änderungen in inhalt/ neu; Ablage mit .env.local
 npm run dev:demo   # Ablage ohne Server, mit Beispieldaten (Code 123456)
+npm run planer:daten   # Stundenpläne für den Semesterplaner holen (für build und preview; dev holt sie live)
 ```
 
 ## Prüfen
