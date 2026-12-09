@@ -23,6 +23,8 @@ vorab speichert. Oben links führt «Study Hub» (schmal ein Pfeil) zurück zur 
 ## Immer die neusten Stundenpläne
 
 Die API erlaubt keine Abrufe von fremden Seiten (kein CORS). Darum liegen die Stundenpläne als Dateien neben der Seite.
+Zurzeit läuft der Study Hub nur lokal (Entscheid 09.12.2026 in `docs/AUFGABEN.md`): `npm run dev` holt die
+Stundenpläne live über den Proxy, der stündliche Lauf unter Punkt 1 ruht, bis es wieder eine Website gibt.
 
 1. **Stündlich abgeholt.** Der Workflow «GitHub Pages» läuft jede Stunde (Minute 17) und holt mit
    `scripts/planer-daten.mjs` die vier neusten Semester mit allen Versionen. Unveränderte Versionen übernimmt er von

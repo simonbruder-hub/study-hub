@@ -4,7 +4,7 @@ Diese Datei lädt in jedem Chat automatisch. Kurz halten, nur Orientierung; Deta
 
 **Projekt:** Ablage für Formelsammlungen, Probeprüfungen und alte Prüfungen (Supabase, mit Login) und ein vernetztes
 Formelbuch (statisch, offline, ohne Login), dazu der Semesterplaner (eigene Seite `planer/`). Studentenprojekt von
-Simon, öffentliches Repo, Website auf GitHub Pages.
+Simon, privates Repo, läuft vorerst nur lokal mit `npm run dev`, keine Website (Entscheid 09.12.2026).
 Stack: Vite, Preact mit Signals, TypeScript, PWA, Hash-Routing; Supabase (Postgres, Auth mit Code, Storage);
 pdf-lib, PDF.js 6, KaTeX 0.18, markdown-it (Text der Knoten als MyST-Teilmenge, beim Build). Ausnahme: der
 Semesterplaner ist Vue 3.
