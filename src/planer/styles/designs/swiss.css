@@ -1,0 +1,173 @@
+/*
+ * Design «Swiss»: zeitgenössischer Schweizer Grafikstil
+ * ───────────────────────────────────────────────────────
+ * Flächen: Reinweiss im Wechsel mit mattem Warmgrau. Schrift und Linien: Anthrazit.
+ * Eine Signalfarbe (Rot) für Hauptaktionen, Konflikte und gezielte Akzente.
+ * Keine Schatten, keine Verläufe, keine Unschärfe. Ecken 0 px.
+ * Feines Papierkorn (3 % Deckkraft) über allen Flächen.
+ *
+ * Kontraste (WCAG 2.2 AA), Tag / Nacht:
+ *   ink-3         5.4:1 auf Weiss, 4.9:1 auf Warmgrau  /  5.6:1 und 5.2:1
+ *   signal        5.0:1 mit weisser Schrift            /  6.0:1 mit dunkler Schrift
+ *   signal-text   5.0:1 auf Weiss, 4.6:1 auf Warmgrau  /  6.6:1 und 6.1:1
+ *   line-control  ≥ 3.4:1 auf beiden Flächen (Rahmen von Eingabefeldern)
+ *   rule          reine Gliederung, trägt keine Information
+ *
+ * Vorlage für weitere Designs: alle Variablen dieses Blocks setzen,
+ * Selektor :root[data-design="<id>"] bzw. [data-scheme="dark"].
+ */
+:root[data-design="swiss"] {
+  color-scheme: light;
+
+  /* Flächen */
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-alt: #f5f5f3;
+  --tint: rgb(20 20 20 / 0.05); /* Hover über jeder Fläche */
+  --tint-strong: rgb(20 20 20 / 0.1);
+  --scrim: rgb(245 245 243 / 0.9); /* Papier statt Abdunkeln, ohne Unschärfe */
+
+  /* Schrift */
+  --ink: #141414;
+  --ink-2: #4a4a47;
+  --ink-3: #6b6b66;
+  --ink-hover: #333331;
+  --on-ink: #ffffff;
+
+  /* Linien */
+  --rule: #dcdcdc;
+  --rule-strong: #141414;
+  --line-control: #858580;
+  --rule-w: 1px;
+
+  /* Signalfarbe */
+  --signal: #d52b1e;
+  --signal-hover: #b8241a;
+  --signal-text: #d52b1e;
+  --on-signal: #ffffff;
+  --signal-tint: #fbeae8;
+
+  --focus: #141414;
+
+  /* Akzent für Hauptaktionen und Auswahl. Swiss kennt nur eine Signalfarbe. */
+  --accent: var(--signal);
+  --accent-hover: var(--signal-hover);
+  --accent-text: var(--signal-text);
+  --on-accent: var(--on-signal);
+  --accent-tint: var(--signal-tint);
+
+  /* Gefüllte Zustände: gedrückte Umschalter, starke Knöpfe */
+  --fill: var(--ink);
+  --fill-hover: var(--ink-hover);
+  --on-fill: var(--on-ink);
+
+  /* Standard-Knopf: Linie in Schriftfarbe, keine Fläche */
+  --button-bg: transparent;
+  --button-line: var(--ink);
+  --button-hover: var(--tint);
+  --button-active: var(--tint-strong);
+  --toggle-line: var(--line-control);
+
+  /* Kalender-Einträge */
+  --ev-bg: #141414;
+  --ev-fg: #ffffff;
+  --ev-meta: #c4c4c0;
+  --ev-conflict-bg: #d52b1e;
+  --ev-conflict-fg: #ffffff;
+  --ev-personal-bg: #ffffff;
+  --ev-personal-fg: #141414;
+  --ev-line: #141414;
+  --ev-ring: #d52b1e;
+  --hatch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M-1 1l2-2M0 8l8-8M7 9l2-2' stroke='%23141414' stroke-opacity='.16' stroke-width='1'/%3E%3C/svg%3E");
+
+  /* Formen: eckig. --radius-max 0 setzt die Mittelpunkt-Regel (tokens.css) überall auf 0. */
+  --radius-max: 0px;
+  --radius-control: 0px;
+  --radius-tag: 0px;
+  --radius-mark: 0px; /* kleine Markierungen: Quadrate statt Punkte */
+  --radius-event: 0px;
+  --inset-group: 0px;
+  --inset-card: 0px;
+  --inset-dialog: 0px;
+
+  /* Ebenen: keine Schatten */
+  --shadow-raised: none;
+  --shadow-overlay: none;
+
+  /* Schrift: Inter, Neo-Grotesk mit optischer Grösse */
+  --font-sans: "Inter Variable", "Inter", "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospace;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-strong: 600;
+  --fw-head: 500;
+  --fw-display: 500;
+
+  --fs-display: clamp(2.5rem, 1.6rem + 2.4vw, 4rem); /* 40 bis 64 */
+  --fs-h1: clamp(1.75rem, 1.45rem + 0.8vw, 2.25rem); /* 28 bis 36 */
+  --fs-h2: 1.5rem; /* 24 */
+  --fs-h3: 1.125rem; /* 18 */
+  --fs-lead: 1.0625rem; /* 17 */
+  --fs-body: 0.9375rem; /* 15 */
+  --fs-ui: 0.875rem; /* 14 */
+  --fs-sm: 0.8125rem; /* 13 */
+  --fs-xs: 0.75rem; /* 12 */
+  --fs-num: clamp(1.75rem, 1.35rem + 1vw, 2.5rem); /* 28 bis 40, Kennzahlen */
+
+  --lh-display: 0.96;
+  --lh-head: 1.1;
+  --lh-body: 1.45;
+  --track-display: -0.03em;
+  --track-head: -0.018em;
+  --track-body: -0.004em;
+  --track-label: 0em;
+
+  /* Papierkorn: Graustufen-Rauschen mit fest eingebauter Deckkraft von 3 % */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g' x='0' y='0' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='.6 .6 .6 0 -.4 .6 .6 .6 0 -.4 .6 .6 .6 0 -.4 0 0 0 0 .03'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23g)'/%3E%3C/svg%3E");
+
+  /* Pfeil im Auswahlfeld */
+  --select-caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23141414' stroke-width='1.5'/%3E%3C/svg%3E");
+}
+
+/* Nacht: dieselbe Ordnung, umgekehrte Flächen */
+:root[data-design="swiss"][data-scheme="dark"] {
+  color-scheme: dark;
+
+  --bg: #141414;
+  --surface: #141414;
+  --surface-alt: #1c1c1b;
+  --tint: rgb(245 245 243 / 0.06);
+  --tint-strong: rgb(245 245 243 / 0.11);
+  --scrim: rgb(20 20 20 / 0.9);
+
+  --ink: #f5f5f3;
+  --ink-2: #b5b5b0;
+  --ink-3: #8e8e89;
+  --ink-hover: #dcdcd8;
+  --on-ink: #141414;
+
+  --rule: #333331;
+  --rule-strong: #f5f5f3;
+  --line-control: #73736e;
+
+  --signal: #ff5a47;
+  --signal-hover: #ff7262;
+  --signal-text: #ff6b5a;
+  --on-signal: #141414;
+  --signal-tint: #3a1c18;
+
+  --focus: #f5f5f3;
+
+  --ev-bg: #f5f5f3;
+  --ev-fg: #141414;
+  --ev-meta: #4a4a47;
+  --ev-conflict-bg: #ff5a47;
+  --ev-conflict-fg: #141414;
+  --ev-personal-bg: #141414;
+  --ev-personal-fg: #f5f5f3;
+  --ev-line: #f5f5f3;
+  --ev-ring: #ff5a47;
+  --hatch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M-1 1l2-2M0 8l8-8M7 9l2-2' stroke='%23F5F5F3' stroke-opacity='.2' stroke-width='1'/%3E%3C/svg%3E");
+
+  --select-caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23F5F5F3' stroke-width='1.5'/%3E%3C/svg%3E");
+}

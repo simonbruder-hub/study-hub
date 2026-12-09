@@ -25,3 +25,15 @@ test('Formelbuch läuft ohne Server: Knotenseite mit Formeln', async ({ page }) 
   await expect(page.locator('.formula-box .katex').first()).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Analogie: Speicher mit Zeitkonstante' })).toBeVisible();
 });
+
+test('Semesterplaner: Eintrag im App-Menü, ohne Stundenpläne ein klarer Hinweis', async ({ page, request }) => {
+  const manifest = await (await request.get('manifest.webmanifest')).json();
+  expect(manifest.shortcuts.map((s: { name: string }) => s.name)).toContain('Semesterplaner');
+  // Wie vor dem ersten Lauf der stündlichen Action: noch keine Dateien in planer/daten/
+  await page.route('**/planer/daten/*.json', (route) => route.fulfill({ status: 404 }));
+  await page.goto('planer/');
+  await expect(page.getByText('Hier liegen noch keine Stundenpläne.')).toBeVisible();
+  // Die Seite liegt eine Ebene tiefer, das Manifest muss trotzdem gefunden werden
+  const href = await page.locator('link[rel="manifest"]').evaluate((l) => (l as HTMLLinkElement).href);
+  expect((await request.get(href)).ok(), href).toBe(true);
+});

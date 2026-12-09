@@ -3,9 +3,11 @@
 Diese Datei lädt in jedem Chat automatisch. Kurz halten, nur Orientierung; Details stehen in `docs/`.
 
 **Projekt:** Ablage für Formelsammlungen, Probeprüfungen und alte Prüfungen (Supabase, mit Login) und ein vernetztes
-Formelbuch (statisch, offline, ohne Login). Studentenprojekt von Simon, öffentliches Repo, Website auf GitHub Pages.
+Formelbuch (statisch, offline, ohne Login), dazu der Semesterplaner (eigene Seite `planer/`). Studentenprojekt von
+Simon, öffentliches Repo, Website auf GitHub Pages.
 Stack: Vite, Preact mit Signals, TypeScript, PWA, Hash-Routing; Supabase (Postgres, Auth mit Code, Storage);
-pdf-lib, PDF.js 6, KaTeX 0.18, markdown-it (Text der Knoten als MyST-Teilmenge, beim Build).
+pdf-lib, PDF.js 6, KaTeX 0.18, markdown-it (Text der Knoten als MyST-Teilmenge, beim Build). Ausnahme: der
+Semesterplaner ist Vue 3.
 
 **Neuer Chat:** «Mach Aufgabe N aus docs/AUFGABEN.md.» Dort stehen Stand, Entscheide und Aufgaben. Es gilt zuerst
 `docs/AUFGABEN.md`, dann `docs/ARCHITEKTUR.md`, dann `docs/BRIEFING.md` (nur bei Bedarf lesen, ist Vorgeschichte).
@@ -31,6 +33,7 @@ pdf-lib, PDF.js 6, KaTeX 0.18, markdown-it (Text der Knoten als MyST-Teilmenge, 
 | `inhalt/`, `schema/`, `scripts/inhalt.mjs` | Formelbuch: Knoten und Register, JSON-Schemas, Prüfung; `scripts/myst.mjs` macht Text und Formeln zu HTML |
 | `src/data/`, `src/ui/formel.tsx`, `src/views/` | Formelbuch in der App: Daten (Plugin in `vite.config.ts`), Bausteine, Explorer, Knoten, Formelsammlung |
 | `docs/INHALTE.md` | Knoten schreiben: Gliederung, Formeln, MyST-Teilmenge, Vorlage |
+| `src/planer/`, `web/planer/`, `scripts/planer-daten.mjs` | Semesterplaner (Vue, eigene Typprüfung `src/planer/tsconfig.json`), seine Seite, Stundenpläne holen; Doku `docs/SEMESTERPLANER.md` |
 | `docs/ARCHITEKTUR.md` | 1 Inhalte, 2 Relationen, 3 Ablage, 4 Frontend, 5 nächste Aufgaben |
 | `tests/e2e/` | Playwright gegen Demo-Build (`dist/demo`) und Produktions-Build ohne Supabase (`dist/app`) |
 
@@ -42,6 +45,7 @@ npm run dev             # http://localhost:5175; lädt bei Änderungen in inhalt
 npm run dev:demo        # Ablage ohne Server: Code 123456, admin@students.example.ch ist Admin
 npm run typecheck && npm test        # TypeScript, Unit-Tests, Schreibregeln
 npm run inhalt          # Inhalte des Formelbuchs prüfen
+npm run planer:daten    # Stundenpläne nach web/public/planer/daten/ (für Build und Vorschau; npm run dev holt sie live)
 npm run db:test         # Regeln der Ablage gegen PostgreSQL 16
 npm run build && npm run build:demo && PW_CHROMIUM=/opt/pw-browsers/chromium npm run test:e2e
 ```
@@ -63,3 +67,5 @@ npm run build && npm run build:demo && PW_CHROMIUM=/opt/pw-browsers/chromium npm
 - Fehler in `inhalt/` brechen auch `npm run dev` und `npm run build` ab (Plugin in `vite.config.ts`), mit denselben
   Meldungen wie `npm run inhalt`.
 - Repo-Einstellungen (Pages, Variablen, Branch-Schutz) macht Simon in GitHub.
+- Semesterplaner: Die Stundenpläne der Hochschule (`web/public/planer/daten/`) nie ins Repo, die Tests nutzen
+  erfundene Daten. Seine Seite liegt eine Ebene tiefer: Links, Manifest und Service Worker mit `../`.

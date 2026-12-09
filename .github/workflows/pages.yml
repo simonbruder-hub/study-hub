@@ -3,6 +3,10 @@ name: GitHub Pages
 on:
   push:
     branches: [main]
+  # Stündlich die neusten Stundenpläne für den Semesterplaner (Minute 17, zur vollen Stunde ist GitHub ausgelastet).
+  # GitHub hält geplante Läufe an, wenn 60 Tage lang nichts im Repo passiert; dann unter Actions wieder einschalten.
+  schedule:
+    - cron: '17 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -15,7 +19,26 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  seite:
+    # Nur beim stündlichen Lauf: Gibt es schon eine Seite zum Auffrischen? Solange GitHub Pages aus ist,
+    # gäbe es sonst jede Stunde einen Fehler (und eine Mail).
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-24.04
+    outputs:
+      da: ${{ steps.pruefen.outputs.da }}
+    steps:
+      - id: pruefen
+        run: |
+          if curl -fsS -o /dev/null "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/"; then
+            echo "da=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "da=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Noch keine Seite auf GitHub Pages, der stündliche Lauf hat nichts aufzufrischen"
+          fi
+
   deploy:
+    needs: seite
+    if: ${{ !cancelled() && (github.event_name != 'schedule' || needs.seite.outputs.da == 'true') }}
     runs-on: ubuntu-24.04
     environment:
       name: github-pages
@@ -29,6 +52,12 @@ jobs:
       - run: npm ci
       - name: Inhalte prüfen
         run: npm run inhalt
+      - id: pages
+        uses: actions/configure-pages@v5
+      - name: Stundenpläne für den Semesterplaner holen
+        # Unveränderte Versionen kommen von der laufenden Seite; antwortet die API nicht, bleiben deren Daten.
+        # Die Daten landen nur in der Seite, nie im Repo.
+        run: npm run planer:daten -- --seite "${{ steps.pages.outputs.base_url }}/planer/daten/"
       - name: App bauen (PWA)
         # Verbindung zur Ablage aus den GitHub-Variablen (Settings, Secrets and variables, Actions, Variables).
         # Der Publishable key ist absichtlich öffentlich; die Daten schützen die Regeln in supabase/schema.sql.
@@ -37,7 +66,6 @@ jobs:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
         run: npm run build
-      - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist/app

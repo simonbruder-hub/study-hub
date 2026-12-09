@@ -25,3 +25,6 @@ Thumbs.db
 # Supabase CLI (Aufgabe 8)
 supabase/.temp/
 supabase/.branches/
+
+# Stundenpläne des Semesterplaners: holt npm run planer:daten, auf GitHub stündlich beim Build (Daten Dritter, nie ins Repo)
+web/public/planer/daten/

@@ -1,0 +1,511 @@
+/*
+ * Design «Wald»: vertrauter Modulplaner-Aufbau in Waldgrün
+ * ─────────────────────────────────────────────────────────
+ * Angelehnt an den offiziellen Modulplaner: dunkle Kopfleiste, gefüllte Termine,
+ * graue Kalenderköpfe, runde Felder und Knöpfe, Dialoge mit Schatten.
+ * Dazu moderne Regeln:
+ *   - Mittelpunkt-Regel (konzentrische Radien): Radius aussen = Radius innen + Abstand.
+ *     Knopf 8 px · Segmentgruppe 8 + 3 = 11 px · Karte 8 + 6 = 14 px · Dialog 8 + 20 = 28 px
+ *   - Ebenen über Fläche und Schatten statt über dicke Linien
+ *   - Eine Akzentfarbe (Waldgrün) für Auswahl und Hauptaktionen, Rot nur für Konflikte
+ *
+ * Kontraste (WCAG 2.2 AA), Tag / Nacht, geprüft:
+ *   ink-3          5.5:1 auf Weiss, 5.1:1 auf Graugrün  /  6.1:1 auf Fläche, 6.5:1 auf Grund
+ *   accent         6.4:1 mit weisser Schrift            /  7.9:1 mit dunkler Schrift
+ *   signal-text    6.6:1 auf Weiss                      /  7.5:1 auf Fläche
+ *   ev-meta        5.0:1 auf Termin                     /  4.6:1
+ *   line-control   ≥ 3.1:1 (Rahmen von Eingabefeldern)
+ *   Kopfleiste: Weiss 12:1, Nebenschrift ≥ 6.5:1
+ *
+ * Aufbau: zuerst die Variablen (Tag, Nacht), dann der Feinschliff. Der Feinschliff ändert
+ * Formen, die sich nicht über Variablen ausdrücken lassen. Jede Regel beginnt mit
+ * :root[data-design="wald"], damit sie die Komponenten-Stile (scoped) sicher überstimmt.
+ */
+:root[data-design="wald"] {
+  color-scheme: light;
+
+  /* Flächen */
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-alt: #f2f6f3;
+  --tint: rgb(20 64 44 / 0.06);
+  --tint-strong: rgb(20 64 44 / 0.11);
+  --scrim: rgb(12 30 21 / 0.42);
+
+  /* Schrift */
+  --ink: #142a1f;
+  --ink-2: #3d5247;
+  --ink-3: #5a6d63;
+  --ink-hover: #24402f;
+  --on-ink: #ffffff;
+
+  /* Linien */
+  --rule: #dfe7e1;
+  --rule-strong: #c8d5cc;
+  --line-control: #7d8f85;
+  --rule-w: 1px;
+
+  /* Signalfarbe: nur Konflikte und Fehler */
+  --signal: #b42318;
+  --signal-hover: #96190f;
+  --signal-text: #b42318;
+  --on-signal: #ffffff;
+  --signal-tint: #fcecea;
+
+  --focus: #2d6a4f;
+
+  /* Akzent: Waldgrün */
+  --accent: #2d6a4f;
+  --accent-hover: #245a42;
+  --accent-text: #2d6a4f;
+  --on-accent: #ffffff;
+  --accent-tint: #e4f0e8;
+
+  /* Gefüllte Zustände in Grün */
+  --fill: #2d6a4f;
+  --fill-hover: #245a42;
+  --on-fill: #ffffff;
+
+  /* Standard-Knopf: weisse Fläche, helle Linie */
+  --button-bg: var(--surface);
+  --button-line: #c3d1c8;
+  --button-hover: #eef4f0;
+  --button-active: #e2ebe5;
+  --toggle-line: #c3d1c8;
+
+  /* Kalender-Einträge: gefüllt in Grün, wie im Modulplaner */
+  --ev-bg: #2d6a4f;
+  --ev-fg: #ffffff;
+  --ev-meta: #d2e8db;
+  --ev-conflict-bg: #b42318;
+  --ev-conflict-fg: #ffffff;
+  --ev-personal-bg: #ffffff;
+  --ev-personal-fg: #142a1f;
+  --ev-line: #2d6a4f;
+  --ev-ring: #142a1f;
+  --hatch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M-1 1l2-2M0 8l8-8M7 9l2-2' stroke='%232D6A4F' stroke-opacity='.18' stroke-width='1'/%3E%3C/svg%3E");
+
+  /* Nur in Wald: Kalenderkopf und dunkle Kopfleiste */
+  --cal-head: #eef4f0;
+  --chrome: #173d2b;
+  --chrome-ink-2: #d5e4da;
+  --chrome-ink-3: #a9c4b4;
+  --chrome-line: #76998a;
+  --chrome-signal: #f07167;
+  --chrome-ok: #7fd1a5;
+
+  /* Formen: Mittelpunkt-Regel, siehe tokens.css */
+  --radius-max: 999px;
+  --radius-control: 8px;
+  --radius-tag: 999px;
+  --radius-mark: 999px;
+  --radius-event: 6px;
+  --inset-group: 3px;
+  --inset-card: 6px;
+  --inset-dialog: 20px;
+
+  /* Ebenen */
+  --shadow-raised: 0 1px 2px rgb(12 30 21 / 0.06), 0 4px 12px -4px rgb(12 30 21 / 0.12);
+  --shadow-overlay: 0 1px 2px rgb(12 30 21 / 0.08), 0 12px 32px -8px rgb(12 30 21 / 0.24);
+
+  /* Schrift: Inter, etwas kräftiger und ruhiger gesetzt als Swiss */
+  --font-sans: "Inter Variable", "Inter", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospace;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-strong: 600;
+  --fw-head: 600;
+  --fw-display: 650;
+
+  --fs-display: clamp(1.875rem, 1.5rem + 1.1vw, 2.5rem); /* 30 bis 40 */
+  --fs-h1: clamp(1.5rem, 1.3rem + 0.6vw, 1.875rem); /* 24 bis 30 */
+  --fs-h2: 1.25rem; /* 20 */
+  --fs-h3: 1.0625rem; /* 17 */
+  --fs-lead: 1rem; /* 16 */
+  --fs-body: 0.9375rem; /* 15 */
+  --fs-ui: 0.875rem; /* 14 */
+  --fs-sm: 0.8125rem; /* 13 */
+  --fs-xs: 0.75rem; /* 12 */
+  --fs-num: clamp(1.5rem, 1.3rem + 0.5vw, 1.875rem); /* 24 bis 30 */
+
+  --lh-display: 1.08;
+  --lh-head: 1.2;
+  --lh-body: 1.5;
+  --track-display: -0.022em;
+  --track-head: -0.011em;
+  --track-body: 0em;
+  --track-label: 0em;
+
+  --grain: none;
+
+  --select-caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23142A1F' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* Nacht: tiefes Waldgrün statt Schwarz, Akzent heller */
+:root[data-design="wald"][data-scheme="dark"] {
+  color-scheme: dark;
+
+  --bg: #0d1511;
+  --surface: #16221b;
+  --surface-alt: #111b16;
+  --tint: rgb(226 240 232 / 0.06);
+  --tint-strong: rgb(226 240 232 / 0.11);
+  --scrim: rgb(0 0 0 / 0.6);
+
+  --ink: #e3ece6;
+  --ink-2: #b3c3b9;
+  --ink-3: #8ea297;
+  --ink-hover: #cfdcd4;
+  --on-ink: #0d1511;
+
+  --rule: #223128;
+  --rule-strong: #2e4237;
+  --line-control: #5f7568;
+
+  --signal: #ef6a5f;
+  --signal-hover: #f4847a;
+  --signal-text: #ff8f86;
+  --on-signal: #1a0604;
+  --signal-tint: #3a1715;
+
+  --focus: #74c99d;
+
+  --accent: #5dbb8c;
+  --accent-hover: #74c99d;
+  --accent-text: #6fc79a;
+  --on-accent: #08160f;
+  --accent-tint: #16301f;
+
+  --fill: #5dbb8c;
+  --fill-hover: #74c99d;
+  --on-fill: #08160f;
+
+  --button-line: #34483d;
+  --button-hover: #1d2c24;
+  --button-active: #24362c;
+  --toggle-line: #34483d;
+
+  --ev-bg: #2e6b4f;
+  --ev-fg: #f1f7f3;
+  --ev-meta: #c9e2d3;
+  --ev-conflict-bg: #c2392f;
+  --ev-conflict-fg: #ffffff;
+  --ev-personal-bg: #16221b;
+  --ev-personal-fg: #e3ece6;
+  --ev-line: #5dbb8c;
+  --ev-ring: #e3ece6;
+  --hatch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M-1 1l2-2M0 8l8-8M7 9l2-2' stroke='%235DBB8C' stroke-opacity='.22' stroke-width='1'/%3E%3C/svg%3E");
+
+  --cal-head: #1b2a22;
+  --chrome: #0f2419;
+  --chrome-ink-2: #c9dbd0;
+  --chrome-ink-3: #9dbaaa;
+  --chrome-line: #5e8571;
+
+  --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-overlay: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 40px -8px rgb(0 0 0 / 0.6);
+
+  --select-caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23E3ECE6' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* ═══════════════════════════ Feinschliff ═══════════════════════════ */
+
+/* ---------- Kopfleiste und Statuszeile: dunkles Waldgrün ----------
+ * Die Variablen werden für diesen Bereich umgestellt; Knöpfe, Auswahlfelder und
+ * Segmentgruppen darin folgen ohne eigene Regeln. */
+:root[data-design="wald"] :is(.masthead, .statusbar) {
+  color-scheme: dark;
+  --surface: var(--chrome);
+  --surface-alt: var(--chrome);
+  --ink: #ffffff;
+  --ink-2: var(--chrome-ink-2);
+  --ink-3: var(--chrome-ink-3);
+  --rule: rgb(255 255 255 / 0.14);
+  --rule-strong: rgb(255 255 255 / 0.14);
+  --line-control: var(--chrome-line);
+  --tint: rgb(255 255 255 / 0.08);
+  --tint-strong: rgb(255 255 255 / 0.14);
+  --fill: #ffffff;
+  --fill-hover: #e6efe9;
+  --on-fill: var(--chrome);
+  --focus: #ffffff;
+  --signal: var(--chrome-signal);
+  --on-signal: #1a0604;
+  --button-bg: transparent;
+  --button-line: rgb(255 255 255 / 0.3);
+  --button-hover: var(--tint);
+  --button-active: var(--tint-strong);
+  --toggle-line: rgb(255 255 255 / 0.3);
+  --select-caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23FFFFFF' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  color: var(--ink);
+}
+:root[data-design="wald"] .statusbar {
+  border-bottom-color: transparent;
+}
+:root[data-design="wald"] .statusbar .dot.ok {
+  background: var(--chrome-ok);
+}
+:root[data-design="wald"] .nav-item {
+  border-radius: var(--radius-control);
+  color: var(--ink);
+  transition: background-color var(--t-fast) var(--ease);
+}
+:root[data-design="wald"] .nav-item:hover {
+  background: var(--tint);
+  text-decoration-line: none;
+}
+
+/* ---------- Segmentgruppen: Knöpfe in einer Wanne ----------
+ * Wanne 3 px Innenabstand, Radius 8 + 3 = 11 px. Gesamthöhe bleibt wie bei Swiss. */
+:root[data-design="wald"] .seg {
+  gap: 2px;
+  padding: var(--inset-group);
+  border: 0;
+  background: var(--tint-strong);
+}
+:root[data-design="wald"] .seg > button {
+  min-height: calc(32px - 2 * var(--inset-group));
+  border-left: 0;
+  border-radius: var(--radius-control);
+  transition: background-color var(--t-fast) var(--ease);
+}
+:root[data-design="wald"] .seg > button[aria-pressed="true"] {
+  box-shadow: var(--shadow-raised);
+}
+:root[data-design="wald"] .statusbar .seg > button {
+  min-height: calc(28px - 2 * var(--inset-group));
+}
+@media (pointer: coarse) {
+  :root[data-design="wald"] .seg > button {
+    min-height: calc(40px - 2 * var(--inset-group));
+  }
+  :root[data-design="wald"] .statusbar .seg > button {
+    min-height: calc(36px - 2 * var(--inset-group));
+  }
+}
+
+/* Wochentage im Termin-Dialog: dieselbe Wanne */
+:root[data-design="wald"] .days {
+  gap: 2px;
+  padding: var(--inset-group);
+  border: 0;
+  background: var(--tint-strong);
+}
+:root[data-design="wald"] .days .day {
+  min-height: calc(var(--control-h) - 2 * var(--inset-group));
+  border-left: 0;
+  border-radius: var(--radius-control);
+}
+
+/* ---------- Abschnittsnummern: der Modulplaner kommt ohne aus ---------- */
+:root[data-design="wald"] :is(.kicker, .opt-head, .tab) > .num {
+  display: none;
+}
+
+/* ---------- Stundenplan ---------- */
+/* Kennzahlen als ruhige Kacheln */
+:root[data-design="wald"] .stats {
+  gap: var(--s-2);
+  border-top: 0;
+}
+:root[data-design="wald"] .stats .stat {
+  padding: var(--s-3);
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--surface-alt);
+}
+:root[data-design="wald"] .stats .stat.bad {
+  background: var(--signal-tint);
+}
+
+/* Kalender als Karte mit grauer Kopfzeile. clip statt hidden: der Kopf bleibt sticky. */
+:root[data-design="wald"] .cal {
+  border: var(--rule-w) solid var(--rule-strong);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  overflow: clip;
+}
+:root[data-design="wald"] .cal .head {
+  background: var(--cal-head);
+  border-top: 0;
+  border-bottom-color: var(--rule-strong);
+}
+:root[data-design="wald"] .cal .day-name {
+  font-weight: var(--fw-strong);
+}
+
+/* Hinweise: getönte Fläche mit runden Ecken statt Linie oben */
+:root[data-design="wald"] :is(.notice, .callout, p.warn) {
+  border: var(--rule-w) solid color-mix(in srgb, var(--signal) 28%, transparent);
+  border-radius: var(--radius-card);
+}
+
+/* Leerer Plan: schwebende Karte, Knopf unten links nach der Mittelpunkt-Regel */
+:root[data-design="wald"] .empty-card {
+  padding: var(--inset-dialog);
+  border-color: var(--rule);
+  border-radius: var(--radius-dialog);
+  box-shadow: var(--shadow-overlay);
+}
+:root[data-design="wald"] .steps .num {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-tag);
+  background: var(--accent-tint);
+  color: var(--accent-text);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-strong);
+}
+
+/* ---------- Modulliste ---------- */
+/* Suchfeld als Kasten */
+:root[data-design="wald"] .search-input {
+  min-height: 48px;
+  padding: 0 48px 0 var(--s-4);
+  border: var(--rule-w) solid var(--line-control);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  font-size: 1.0625rem;
+  transition: border-color var(--t-fast) var(--ease);
+}
+:root[data-design="wald"] .search-input:hover {
+  border-color: var(--ink);
+}
+:root[data-design="wald"] .search-input:focus {
+  border-width: var(--rule-w);
+  border-color: var(--focus);
+  outline: 2px solid var(--focus);
+  outline-offset: -1px;
+}
+:root[data-design="wald"] .search .kbd {
+  right: var(--s-3);
+}
+/* Leeren-Knopf sitzt 2 px im Feld: Radius 8 − 2 = 6 px */
+:root[data-design="wald"] .search .clear {
+  right: 2px;
+  margin-right: 0;
+  border-radius: calc(var(--radius-control) - 2px);
+}
+
+/* Gruppenköpfe (Sortierung nach Semester) ohne Linie, Titel in Grün */
+:root[data-design="wald"] .group > .group-head {
+  padding-bottom: 0;
+  border-top: 0;
+}
+:root[data-design="wald"] .group > .group-head .group-title {
+  color: var(--accent-text);
+}
+
+/* Module als Karten: 6 px Innenabstand, Karte 14 px, Klassenzeile 8 px, Plus-Knopf 4 px */
+:root[data-design="wald"] .results {
+  gap: var(--s-2);
+  padding: var(--s-3) var(--gutter);
+}
+:root[data-design="wald"] .results .module,
+:root[data-design="wald"] .results > li:first-child .module {
+  padding: var(--inset-card);
+  border: var(--rule-w) solid var(--rule);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+:root[data-design="wald"] .results .m-head {
+  padding: var(--s-2) var(--s-3) 0;
+}
+:root[data-design="wald"] .results .offerings {
+  display: grid;
+  gap: 4px;
+}
+:root[data-design="wald"] .results .orow {
+  border-top: 0;
+  border-radius: var(--radius-control);
+  background: var(--surface-alt);
+}
+:root[data-design="wald"] .results .orow:hover {
+  background: var(--tint-strong);
+}
+:root[data-design="wald"] .results .orow.planned,
+:root[data-design="wald"] .results .orow.planned:hover {
+  background: var(--accent-tint);
+}
+:root[data-design="wald"] .results .orow .o-main {
+  padding: var(--s-2) var(--s-2) var(--s-2) var(--s-3);
+}
+:root[data-design="wald"] .results .orow .add {
+  margin: 4px;
+  border-color: var(--button-line);
+  border-radius: calc(var(--radius-control) - 4px);
+  background: var(--surface);
+  color: var(--accent-text);
+}
+:root[data-design="wald"] .results .orow .add:hover {
+  border-color: var(--accent);
+  background: var(--accent-tint);
+}
+:root[data-design="wald"] .results .orow .add[aria-pressed="true"] {
+  border-color: var(--mod-bg);
+  background: var(--mod-bg);
+  color: var(--mod-fg);
+}
+:root[data-design="wald"] .results .more {
+  padding: 0 var(--s-3);
+  border-top: 0;
+}
+:root[data-design="wald"] .results .filtered-note {
+  padding: var(--s-1) var(--s-3);
+  border-top: 0;
+}
+
+/* ---------- Dialoge: 20 px Innenabstand, Radius 8 + 20 = 28 px ---------- */
+:root[data-design="wald"] .dialog > .inner > .head {
+  padding: var(--s-3) var(--s-3) var(--s-3) var(--inset-dialog);
+}
+:root[data-design="wald"] .dialog > .inner > .head .titles {
+  padding-top: var(--s-2);
+}
+/* Schliessen-Knopf 12 px vor der Ecke: Radius 28 − 12 = 16 px */
+:root[data-design="wald"] .dialog > .inner > .head > .close {
+  border-radius: max(var(--radius-control), calc(var(--radius-dialog) - var(--s-3)));
+}
+:root[data-design="wald"] .dialog > .inner > .body {
+  padding: var(--inset-dialog);
+}
+:root[data-design="wald"] .dialog > .inner > .foot {
+  padding: var(--s-3) var(--inset-dialog) var(--inset-dialog);
+}
+@media (max-width: 720px) {
+  :root[data-design="wald"] .dialog > .inner > .head {
+    padding-left: var(--gutter);
+  }
+  :root[data-design="wald"] .dialog > .inner > .body {
+    padding: var(--s-4) var(--gutter);
+  }
+  :root[data-design="wald"] .dialog > .inner > .foot {
+    padding-inline: var(--gutter);
+  }
+}
+
+/* ---------- Meldungen: einzelne Karten statt Block ---------- */
+:root[data-design="wald"] .host {
+  gap: var(--s-2);
+}
+:root[data-design="wald"] .toast + .toast {
+  border-top: 0;
+}
+/* 3 px Innenabstand rechts: Meldung 11 px, Knöpfe darin 8 px */
+:root[data-design="wald"] .toast {
+  padding: var(--inset-group) var(--inset-group) var(--inset-group) var(--s-4);
+}
+:root[data-design="wald"] .toast :is(.action, .x) {
+  border-radius: var(--radius-control);
+}
+
+/* ---------- Reiter unten (Handy) ---------- */
+:root[data-design="wald"] .tab[aria-current="page"] {
+  color: var(--accent-text);
+}
+:root[data-design="wald"] .tab::before {
+  inset: -1px var(--gutter) auto;
+  border-radius: 0 0 3px 3px;
+}

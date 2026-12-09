@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="de-CH" data-design="swiss" data-scheme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Semesterplaner · Study Hub</title>
+<meta name="description" content="Semesterplaner im Study Hub: Module suchen, den Stundenplan fürs Semester zusammenstellen, Konflikte sehen und exportieren.">
+<!-- Nachbau des Modulplaners, unabhängig von der Hochschule: nicht in Suchmaschinen, damit ihn niemand für das Original hält -->
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<script>
+  // Design und Hell/Dunkel vor dem ersten Paint setzen (kein Aufblitzen), gleiche Schlüssel wie src/planer/state/appearance.ts
+  (function () {
+    var root = document.documentElement;
+    var design = "swiss";
+    var scheme = "auto";
+    try {
+      design = localStorage.getItem("studyhub.planer.design") || design;
+      scheme = localStorage.getItem("studyhub.planer.scheme") || scheme;
+    } catch (e) {}
+    if (scheme !== "light" && scheme !== "dark") {
+      scheme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    root.setAttribute("data-design", design);
+    root.setAttribute("data-scheme", scheme);
+  })();
+</script>
+</head>
+<body>
+<div id="app"></div>
+<script type="module" src="/src/planer/main.ts"></script>
+</body>
+</html>

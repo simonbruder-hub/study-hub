@@ -79,7 +79,8 @@ main { flex: 1; width: 100%; max-width: 1040px; margin: 0 auto; padding: 24px 16
 .spread { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
 .lead { font-size: 18px; color: var(--ink-2); max-width: 70ch; }
 .hero { padding: 8px 0 4px; }
-.cards { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+/* Vier Karten: breit zwei mal zwei, schmal untereinander */
+.cards { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr)); }
 .card { display: block; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); color: inherit; }
 .card-link { text-decoration: none; }
 .card-link:hover { border-color: var(--accent); }

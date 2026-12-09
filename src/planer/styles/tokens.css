@@ -1,0 +1,59 @@
+/*
+ * Struktur-Tokens: für alle Designs gleich
+ * ──────────────────────────────────────────
+ * Abstände, Masse, Ebenen und Bewegung.
+ * Farben, Schrift und Formen kommen aus dem aktiven Design: src/styles/designs/<id>.css
+ */
+:root {
+  /* Abstände (4er-Raster) */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+
+  /* Seitenrand, wächst mit dem Viewport */
+  --gutter: clamp(16px, 2.2vw, 32px);
+
+  /* Bedienelemente */
+  --tap: 44px; /* Mindestgrösse Touch-Ziel */
+  --control-h: 40px;
+
+  /* Layout */
+  --masthead-h: 56px;
+  --tabs-h: 56px; /* Reiter unten auf dem Handy */
+  --modules-w: clamp(360px, 34vw, 500px);
+  /* Asymmetrische Spalte für Metadaten links (Prozent bezieht sich auf den jeweiligen Container) */
+  --meta-w: clamp(112px, 18%, 200px);
+
+  /* Kalender */
+  --hour-h: 56px;
+  --cal-gutter: 52px;
+
+  /* Mittelpunkt-Regel (konzentrische Radien): Radius aussen = Radius innen + Abstand dazwischen.
+     Designs setzen den Radius der innersten Ebene (--radius-control) und die Innenabstände;
+     die Radien der umgebenden Flächen folgen daraus. --radius-max deckelt alles (Swiss: 0). */
+  --radius-group: min(var(--radius-max), calc(var(--radius-control) + var(--inset-group)));
+  --radius-card: min(var(--radius-max), calc(var(--radius-control) + var(--inset-card)));
+  --radius-dialog: min(var(--radius-max), calc(var(--radius-control) + var(--inset-dialog)));
+
+  /* Ebenen */
+  --z-sticky: 20;
+  --z-tabs: 30;
+  --z-toast: 60;
+  --z-grain: 90;
+
+  /* Bewegung */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --t-fast: 120ms;
+  --t-med: 200ms;
+}
+
+@media (pointer: coarse) {
+  :root {
+    --control-h: 44px;
+  }
+}
