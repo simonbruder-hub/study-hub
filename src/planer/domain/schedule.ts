@@ -1,4 +1,4 @@
-import type { Offering, PersonalEvent, Session } from "./types";
+import type { Module, Offering, PersonalEvent, Session } from "./types";
 
 export interface Entry {
   id: string;
@@ -143,17 +143,18 @@ export interface WeekStats {
   modules: number;
 }
 
-export function weekStats(offerings: Offering[]): WeekStats {
+/** Kennzahlen des Plans; Module ohne Termine (extras) zählen bei ECTS, Modulen und MSP mit. */
+export function weekStats(offerings: Offering[], extras: Module[] = []): WeekStats {
   const seenModules = new Set<string>();
   let ects = 0;
   let ectsUnknown = 0;
   let mspCount = 0;
-  for (const o of offerings) {
-    if (seenModules.has(o.module.short)) continue;
-    seenModules.add(o.module.short);
-    if (o.module.ects == null) ectsUnknown++;
-    else ects += o.module.ects;
-    if (o.module.msp) mspCount++;
+  for (const m of [...offerings.map((o) => o.module), ...extras]) {
+    if (seenModules.has(m.short)) continue;
+    seenModules.add(m.short);
+    if (m.ects == null) ectsUnknown++;
+    else ects += m.ects;
+    if (m.msp) mspCount++;
   }
   const sessions = offerings.flatMap((o) => o.weekly);
   const hours = sessions.reduce((sum, s) => sum + (s.end - s.start) / 3600, 0);

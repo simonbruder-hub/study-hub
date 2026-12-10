@@ -152,6 +152,41 @@ export function matchesOffering(o: Offering, f: Filters, ctx: SearchContext, tok
   return true;
 }
 
+/** Projekte und Bachelor Thesis heissen im Katalog «pro» mit Ziffer, z.B. pro5E, pro6Ea. */
+export function isProject(m: Module): boolean {
+  return /^pro\d/i.test(m.short);
+}
+
+/**
+ * Module ohne Termine (Projekte, Thesis) für die eigene Liste in der Modulsuche, Projekte zuerst.
+ * Filter nach Tag, Tageszeit, Block, Sprache und Konflikten betreffen Termine und Klassen:
+ * Ist einer aktiv, passt kein Modul ohne Termine.
+ */
+export function searchUnscheduled(ds: Dataset, f: Filters, ctx: SearchContext): Module[] {
+  if (f.days.length > 0 || f.dayparts.length > 0 || f.blockOnly || f.englishOnly || f.conflictFree) return [];
+  const q = normalizeText(f.query.trim());
+  const tokens = q.split(/\s+/).filter(Boolean);
+  return ds.unscheduled
+    .filter((m) => {
+      if (f.course && !m.courses.includes(f.course)) return false;
+      if (f.hideCompleted && ctx.completed.has(m.short)) return false;
+      if (f.hidePlanned && ctx.plannedModules.has(m.short)) return false;
+      if (f.mspOnly && !m.msp) return false;
+      if (f.ects.length > 0 && (m.ects == null || !f.ects.includes(m.ects))) return false;
+      if (tokens.length > 0) {
+        const h = normalizeText(`${m.short} ${m.name}`);
+        if (!tokens.every((t) => h.includes(t))) return false;
+      }
+      return true;
+    })
+    .map((m) => ({ m, score: relevance(m, q) }))
+    .sort(
+      (a, b) =>
+        b.score - a.score || Number(isProject(b.m)) - Number(isProject(a.m)) || a.m.short.localeCompare(b.m.short, "de"),
+    )
+    .map((x) => x.m);
+}
+
 export function searchModules(ds: Dataset, f: Filters, ctx: SearchContext): ModuleResult[] {
   const q = normalizeText(f.query.trim());
   const tokens = q.split(/\s+/).filter(Boolean);

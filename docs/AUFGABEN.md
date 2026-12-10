@@ -6,9 +6,10 @@ stehen in `CLAUDE.md` (lädt automatisch).
 ## Stand
 
 Die Ablage (Aufgabe 2) und das Formelbuch (Aufgabe 3) sind gebaut. Das Formelbuch hat 24 Knoten zu Gleichstrom,
-Schaltvorgängen, Wechselstrom und Wärmelehre, dazu Explorer, Knotenseiten und Formelsammlungen zum Drucken. Die
-Website ist noch nicht eingeschaltet, Supabase noch nicht eingerichtet. Der Semesterplaner (Aufgabe 14) ist als eigene
-Seite `planer/` eingebunden; seine Stundenpläne holt der Workflow «GitHub Pages» stündlich, sobald die Website läuft.
+Schaltvorgängen, Wechselstrom und Wärmelehre, dazu Explorer, Knotenseiten und Formelsammlungen zum Drucken. Das
+Repo ist privat, der Study Hub läuft vorerst nur lokal (`npm run dev`, Entscheid 09.12.2026); Supabase ist noch nicht
+eingerichtet. Der Semesterplaner (Aufgabe 14) ist als eigene Seite `planer/` eingebunden und holt die Stundenpläne
+lokal live über einen Proxy.
 Als Nächstes die Punkte unter «Offen».
 
 ## Entscheide
@@ -88,12 +89,22 @@ Als Nächstes die Punkte unter «Offen».
   (`planer/daten/`), nie ins Repo. Unveränderte Versionen übernimmt er von der laufenden Seite.
 - 09.12.2026 (Aufgabe 14): Die Seite des Semesterplaners hat `noindex`, damit ihn in Suchmaschinen niemand für den
   offiziellen Modulplaner hält.
+- 09.12.2026: Das Repo wird **privat**, der Study Hub läuft vorerst nur lokal (`npm run dev`), ohne Website. Das
+  ersetzt «Repo und Website öffentlich» vom 28.10.2026. Der Workflow «GitHub Pages» bleibt unter Actions abgeschaltet:
+  Bei privaten Repos zählt jeder Lauf als Actions-Minuten, und GitHub Pages gibt es für private Repos erst mit GitHub
+  Pro (die Seite wäre auch dann öffentlich).
+- 09.12.2026 (Aufgabe 15): Im Semesterplaner trägt jedes Modul mit Modulschlussprüfung das Zeichen «MSP»: auf dem
+  Termin im Wochenplan, in der Listenansicht, unter «Module im Plan» und im Titel der Termine im Kalender-Export.
+- 09.12.2026 (Aufgabe 15): Module ohne Termine im gewählten Semester (Projekte, Thesis, alle Module des
+  Studiengangs aus dem Katalog) lassen sich in den Plan nehmen. Sie zählen bei ECTS, Modulen und MSP, stehen aber
+  nicht im Kalender; feste Projektzeiten sind ein «Eigener Termin».
 
 ## Offen
 
-1. In GitHub: Settings, Pages, Source «GitHub Actions», dann unter Actions den Workflow «GitHub Pages» neu starten (der
-   erste Lauf nach dem Merge scheiterte, weil Pages noch aus war). Settings, Branches: Schutz für `main` (mergen nur mit
-   grüner CI). Erst danach läuft der Workflow auch stündlich und holt die Stundenpläne für den Semesterplaner.
+1. Website und Branch-Schutz ruhen, solange das Repo privat ist (Entscheid 09.12.2026). Für eine Website: Repo wieder
+   öffentlich, Settings, Pages, Source «GitHub Actions», unter Actions den Workflow «GitHub Pages» wieder einschalten
+   und einmal von Hand starten; danach läuft er stündlich und holt die Stundenpläne für den Semesterplaner. Schutz für
+   `main` (mergen nur mit grüner CI) unter Settings, Branches gibt es für private Repos erst mit GitHub Pro.
 2. Supabase einrichten (`supabase/README.md`): Projekt, Schema, Mail-Domain der Studierenden in `allowed_logins`,
    Code-Mails, Auth Hook, eigener Mail-Versand (SMTP), GitHub-Variablen `VITE_SUPABASE_URL` und
    `VITE_SUPABASE_ANON_KEY`. Danach mit echten Konten testen: Login, Hochladen, Freigabe, Ansicht, Melden. Die
@@ -140,6 +151,8 @@ Als Nächstes die Punkte unter «Offen».
 13. **Ablage und Formelbuch verknüpfen:** beim Hochladen die nötigen Formeln wählen (`linked_formula_ids`), auf der
     Knotenseite die passenden Prüfungen zeigen (nur mit Login).
 14. **Semesterplaner einbinden** (erledigt, PR `simonbruder-hub/study-hub#9`; Doku in `docs/SEMESTERPLANER.md`).
+15. **Semesterplaner: MSP sichtbar, Module ohne Termine** (erledigt, PR `simonbruder-hub/study-hub#11`; Doku in
+    `docs/SEMESTERPLANER.md`, Abschnitt Bedienung).
 
 ## Technische Hinweise
 

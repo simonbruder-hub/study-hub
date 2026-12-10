@@ -12,7 +12,8 @@ Der Semesterplaner (Aufgabe 14) stellt aus den aktuellen Stundenplänen den Woch
 Konflikte sehen, Pläne vergleichen, teilen und als Kalender exportieren. Eigene Seite unter `planer/`, mit eigenem
 Design ([`docs/SEMESTERPLANER.md`](docs/SEMESTERPLANER.md)).
 
-Website: <https://simonbruder-hub.github.io/study-hub/>, sobald GitHub Pages eingeschaltet ist.
+Vorerst nur lokal: Das Repo ist privat, eine Website gibt es zurzeit nicht. `npm run dev` startet den Study Hub unter
+<http://localhost:5175/>, den Semesterplaner unter <http://localhost:5175/planer/>.
 
 | Datei | Inhalt |
 |---|---|
@@ -55,5 +56,5 @@ npm run inhalt -- --json dist/inhalt.json   # zusätzlich die Daten für das For
 Verwandt: [`simonbruder-hub/apps`](https://github.com/simonbruder-hub/apps) mit Taktwerk, Kochbuch und dem
 Lernlabor, das in dieses Projekt umzieht.
 
-Inhalte von Dritten (Vorlagen der Dozenten, Altklausuren, fremde PDFs) kommen nicht in dieses öffentliche Repo. Prüfungen
-liegen nur in der geschlossenen Ablage (Supabase, mit Login).
+Inhalte von Dritten (Vorlagen der Dozenten, Altklausuren, fremde PDFs) kommen nicht ins Repo, auch solange es privat
+ist. Prüfungen liegen nur in der geschlossenen Ablage (Supabase, mit Login).

@@ -1,4 +1,5 @@
 import { reactive, watch } from "vue";
+import { cleanExtras, MAX_EXTRAS } from "../domain/share";
 import type { PersonalEvent, Plan } from "../domain/types";
 import { load, save, uid } from "./storage";
 import { toast } from "./toasts";
@@ -14,10 +15,12 @@ interface PlansState {
 
 function sanitize(list: unknown): Plan[] {
   if (!Array.isArray(list)) return [];
-  return list.filter(
-    (p): p is Plan =>
-      p && typeof p.id === "string" && typeof p.name === "string" && Array.isArray(p.items) && Array.isArray(p.events),
-  );
+  return list
+    .filter(
+      (p): p is Plan =>
+        p && typeof p.id === "string" && typeof p.name === "string" && Array.isArray(p.items) && Array.isArray(p.events),
+    )
+    .map((p) => ({ ...p, extras: cleanExtras(p.extras) })); // Pläne vor Aufgabe 15 haben keine Extras
 }
 
 export const plansState = reactive<PlansState>({
@@ -37,13 +40,21 @@ watch(
   (id) => save(ACTIVE_KEY, id),
 );
 
-export function newPlan(name: string, term: string, revision: string, items: string[] = [], events: PersonalEvent[] = []): Plan {
+export function newPlan(
+  name: string,
+  term: string,
+  revision: string,
+  items: string[] = [],
+  events: PersonalEvent[] = [],
+  extras: string[] = [],
+): Plan {
   return {
     id: uid(),
     name,
     term,
     revision,
     items: [...items],
+    extras: cleanExtras(extras),
     events: events.map((e) => ({ id: uid(), name: String(e.name).slice(0, 80), weekday: e.weekday, start: e.start, end: e.end })),
     updatedAt: Date.now(),
   };
@@ -93,7 +104,7 @@ export function renamePlan(id: string, name: string) {
 export function duplicatePlan(id: string): Plan | undefined {
   const p = plansState.plans.find((x) => x.id === id);
   if (!p) return;
-  const copy = newPlan(uniqueName(`${p.name} (Kopie)`), p.term, p.revision, p.items, p.events);
+  const copy = newPlan(uniqueName(`${p.name} (Kopie)`), p.term, p.revision, p.items, p.events, p.extras);
   addPlan(copy);
   return copy;
 }
@@ -142,6 +153,28 @@ export function swapItem(p: Plan, from: string, to: string) {
   else if (p.items.includes(to)) p.items.splice(i, 1);
   else p.items.splice(i, 1, to);
   touch(p);
+}
+
+/** Modul ohne Termine (z.B. Projekt) aufnehmen, über sein Kürzel. */
+export function addExtra(p: Plan, short: string): boolean {
+  if (p.extras.includes(short)) return true;
+  if (p.extras.length >= MAX_EXTRAS) {
+    toast(`Ein Plan kann höchstens ${MAX_EXTRAS} Module ohne Termine enthalten.`, { kind: "error" });
+    return false;
+  }
+  p.extras.push(short);
+  touch(p);
+  return true;
+}
+
+export function removeExtra(p: Plan, short: string): (() => void) | undefined {
+  const i = p.extras.indexOf(short);
+  if (i < 0) return;
+  p.extras.splice(i, 1);
+  touch(p);
+  return () => {
+    if (!p.extras.includes(short)) p.extras.splice(Math.min(i, p.extras.length), 0, short);
+  };
 }
 
 export function upsertEvent(p: Plan, ev: PersonalEvent) {

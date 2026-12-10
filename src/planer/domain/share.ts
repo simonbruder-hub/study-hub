@@ -14,6 +14,17 @@ interface PayloadV1 {
   r: string;
   k: string[];
   e: Array<[string, number, number, number]>;
+  /** Module ohne Termine (Kürzel); fehlt in älteren Links */
+  x?: string[];
+}
+
+export const MAX_EXTRAS = 20;
+
+/** Kürzel der Module ohne Termine bereinigen; ältere Pläne und Links haben das Feld nicht. */
+export function cleanExtras(list: unknown): string[] {
+  if (!Array.isArray(list)) return [];
+  const shorts = list.filter((s): s is string => typeof s === "string" && s.length > 0 && s.length <= 40 && !s.includes("|"));
+  return [...new Set(shorts)].slice(0, MAX_EXTRAS);
 }
 
 function bytesToBase64Url(bytes: Uint8Array): string {
@@ -31,7 +42,9 @@ function base64ToBytes(b64: string): Uint8Array {
   return out;
 }
 
-export function encodePlan(plan: Pick<Plan, "name" | "term" | "revision" | "items" | "events">): string {
+export function encodePlan(
+  plan: Pick<Plan, "name" | "term" | "revision" | "items" | "events"> & { extras?: string[] },
+): string {
   const payload: PayloadV1 = {
     v: 1,
     n: plan.name,
@@ -40,6 +53,8 @@ export function encodePlan(plan: Pick<Plan, "name" | "term" | "revision" | "item
     k: plan.items,
     e: plan.events.map((e) => [e.name, e.weekday, e.start, e.end]),
   };
+  // Nur wenn nötig, damit Links ohne Extras gleich kurz bleiben wie bisher
+  if (plan.extras?.length) payload.x = plan.extras;
   return bytesToBase64Url(new TextEncoder().encode(JSON.stringify(payload)));
 }
 
@@ -70,6 +85,7 @@ export function decodePlan(code: string): SharedPlan | null {
       term: p.t,
       revision: typeof p.r === "string" ? p.r : "",
       items: p.k.filter((k): k is string => typeof k === "string" && k.includes("|")).slice(0, 80),
+      extras: cleanExtras(p.x),
       events: toEvents((p.e ?? []).map((e) => ({ name: e[0], weekday: e[1], start: e[2], end: e[3] }))),
     };
   } catch {
@@ -117,6 +133,7 @@ export function parseLegacyLink(input: string): SharedPlan | null {
       term,
       revision,
       items,
+      extras: [],
       events: toEvents((data.personalEvents ?? []).map((e) => ({ name: e.name, weekday: e.weekday, start: e.from, end: e.to }))),
     };
   } catch {

@@ -23,6 +23,8 @@ vorab speichert. Oben links führt «Study Hub» (schmal ein Pfeil) zurück zur 
 ## Immer die neusten Stundenpläne
 
 Die API erlaubt keine Abrufe von fremden Seiten (kein CORS). Darum liegen die Stundenpläne als Dateien neben der Seite.
+Zurzeit läuft der Study Hub nur lokal (Entscheid 09.12.2026 in `docs/AUFGABEN.md`): `npm run dev` holt die
+Stundenpläne live über den Proxy, der stündliche Lauf unter Punkt 1 ruht, bis es wieder eine Website gibt.
 
 1. **Stündlich abgeholt.** Der Workflow «GitHub Pages» läuft jede Stunde (Minute 17) und holt mit
    `scripts/planer-daten.mjs` die vier neusten Semester mit allen Versionen. Unveränderte Versionen übernimmt er von
@@ -163,6 +165,14 @@ Design-Datei. Jede Regel beginnt mit `:root[data-design="<id>"]`. Das hebt sie �
 - **Fehler vermeiden statt bestätigen:** Überschneidungen zeigt der Planer vor dem Hinzufügen (Vorschau im Kalender,
   Filter «Passt in meinen Plan»). Löschen und Wechseln lassen sich per Hinweis rückgängig machen.
 - **Schrittweise Offenlegung:** Suche und zwei Schnellfilter sind sichtbar, alles Weitere steckt unter «Filter».
+- **MSP:** Module mit Modulschlussprüfung tragen überall das Zeichen «MSP»: auf dem Termin im Wochenplan, in der
+  Listenansicht, unter «Module im Plan» (unter dem Kalender, mit ECTS) und im Titel der Termine im Kalender-Export.
+  Die Angabe kommt aus dem Modulkatalog (`marks` mit Wert 1).
+- **Module ohne Termine:** Projekte, Thesis und andere Module ohne Termine im gewählten Semester stehen in der
+  Modulsuche in der Gruppe «Ohne Termine», Projekte zuerst. Mit + kommen sie in den Plan: Sie zählen bei ECTS, Modulen
+  und MSP und stehen unter «Module im Plan», aber nicht im Kalender. Feste Projektzeiten trägt man als «Eigener
+  Termin» ein. Bei Filtern nach Tag, Tageszeit, Block, Sprache oder Konflikten bleibt die Gruppe leer. Gespeichert im
+  Plan als `extras` (Kürzel), im Teilen-Link als Feld `x`; ältere Pläne und Links bleiben gültig.
 - **Sortierung:** Die Modulliste lässt sich nach A bis Z oder nach Semester ordnen. Das Semester steht vorne im
   Klassenkürzel (`2Ea` ist das 2. Semester). Klassen ohne festes Semester, Kontext- und Mastermodule folgen am Schluss.
   Die Wahl bleibt gespeichert.

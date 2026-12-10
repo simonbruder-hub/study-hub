@@ -4,8 +4,8 @@ import type { LectureDTO, ModuleDTO } from "../data/dto";
 import { diffPlan } from "./diff";
 import { buildIcs, firstOccurrence, foldLine } from "./ics";
 import { conflictingIds, conflictsFor, layoutDay, offeringEntries, overlaps, planEntries, weekStats } from "./schedule";
-import { emptyFilters, searchModules } from "./search";
-import { decodePlan, encodePlan, parseLegacyLink } from "./share";
+import { emptyFilters, isProject, searchModules, searchUnscheduled } from "./search";
+import { cleanExtras, decodePlan, encodePlan, parseLegacyLink } from "./share";
 import { parseTime, plural, termLabel } from "./time";
 import { semesterLabel, semesterRank } from "./search";
 
@@ -16,6 +16,10 @@ const modules: ModuleDTO[] = [
   { pk: 2, short: "webpr", name: "Web Programming", courses: [9], ects: 3, marks: [] },
   { pk: 3, short: "mst2", name: "Mess- und Sensortechnik 2 (EN)", courses: [3], ects: null, marks: [] },
   { pk: 4, short: "ipro3", name: "Projekt 3", courses: [9], ects: 6, marks: [] },
+  // Ohne Termine im Fixture: nur im Katalog
+  { pk: 5, short: "pro5X", name: "Projekt 5 Beispieltechnik", courses: [3], ects: 6, marks: [] },
+  { pk: 6, short: "bsx", name: "Beispielseminar (MSP)", courses: [3], ects: 3, marks: [1] },
+  { pk: 7, short: "altx", name: "Altes Modul", courses: [9], ects: null, marks: [] },
 ];
 const catalog = {
   modules,
@@ -150,6 +154,39 @@ describe("search", () => {
   });
 });
 
+describe("Module ohne Termine", () => {
+  const ctx = { planned: new Set<string>(), plannedModules: new Set<string>(), entries: [], completed: new Set<string>() };
+  it("kommen aus dem Katalog, nicht aus den Terminen", () => {
+    expect(base.unscheduled.map((m) => m.short)).toEqual(["altx", "bsx", "pro5X"]);
+    expect(base.modules.get("gdb")).toBe(base.byKey.get("gdb|2Da")!.module);
+    expect(base.modules.get("bsx")!.msp).toBe(true);
+  });
+  it("zeigt Projekte zuerst und filtert wie bei den Klassen", () => {
+    const et = "Elektro- und Informationstechnik";
+    expect(searchUnscheduled(base, emptyFilters(et), ctx).map((m) => m.short)).toEqual(["pro5X", "bsx"]);
+    expect(searchUnscheduled(base, { ...emptyFilters(), query: "projekt" }, ctx).map((m) => m.short)).toEqual(["pro5X"]);
+    expect(searchUnscheduled(base, { ...emptyFilters(), mspOnly: true }, ctx).map((m) => m.short)).toEqual(["bsx"]);
+    const planned = { ...ctx, plannedModules: new Set(["bsx"]) };
+    expect(searchUnscheduled(base, { ...emptyFilters(), hidePlanned: true }, planned).map((m) => m.short)).toEqual(["pro5X", "altx"]);
+    expect(isProject(base.modules.get("pro5X")!)).toBe(true);
+    expect(isProject(base.modules.get("bsx")!)).toBe(false);
+  });
+  it("fallen bei Filtern nach Tag, Zeit oder Konflikten weg", () => {
+    expect(searchUnscheduled(base, { ...emptyFilters(), days: [0] }, ctx)).toEqual([]);
+    expect(searchUnscheduled(base, { ...emptyFilters(), dayparts: ["morning"] }, ctx)).toEqual([]);
+    expect(searchUnscheduled(base, { ...emptyFilters(), conflictFree: true }, ctx)).toEqual([]);
+  });
+  it("zählen bei ECTS und MSP mit, jedes Modul nur einmal", () => {
+    const pro = base.modules.get("pro5X")!;
+    const bsx = base.modules.get("bsx")!;
+    const s = weekStats([base.byKey.get("gdb|2Da")!], [pro, bsx, pro]);
+    expect(s.ects).toBe(12);
+    expect(s.mspCount).toBe(2);
+    expect(s.modules).toBe(3);
+    expect(s.hours).toBeCloseTo(1.75);
+  });
+});
+
 describe("diff", () => {
   it("meldet entfallene und geänderte Klassen mit Alternativen", () => {
     const next = dataset(
@@ -186,6 +223,15 @@ describe("share", () => {
     expect(back.items).toEqual(plan.items);
     expect(back.events[0]).toMatchObject({ name: plan.events[0].name, weekday: 2, start: 8 * H, end: 12 * H });
   });
+  it("nimmt Module ohne Termine mit, alte Links bleiben gleich", () => {
+    expect(decodePlan(encodePlan({ ...plan, extras: ["pro5X", "bsx"] }))!.extras).toEqual(["pro5X", "bsx"]);
+    expect(encodePlan({ ...plan, extras: [] })).toBe(encodePlan(plan));
+    expect(decodePlan(encodePlan(plan))!.extras).toEqual([]);
+  });
+  it("bereinigt die Kürzel der Module ohne Termine", () => {
+    expect(cleanExtras(["pro5X", "pro5X", "", 7, "a|b", null])).toEqual(["pro5X"]);
+    expect(cleanExtras(undefined)).toEqual([]);
+  });
   it("lehnt Müll ab", () => {
     expect(decodePlan("%%%")).toBeNull();
     expect(decodePlan(btoa('{"v":2}'))).toBeNull();
@@ -205,6 +251,7 @@ describe("share", () => {
       expect(p.term).toBe("27FS");
       expect(p.items).toEqual(["gdb|2Da", "webpr|0IFW-eng"]);
       expect(p.events[0].name).toBe(">>>>>>");
+      expect(p.extras).toEqual([]);
     }
   });
 });
@@ -230,6 +277,21 @@ describe("ics", () => {
     expect(res.text).toContain("RRULE:FREQ=WEEKLY;COUNT=14");
     expect(res.text).toContain("SUMMARY:Sport\\; Gym\\, Halle");
     expect(res.text.split("\r\n").every((l) => new TextEncoder().encode(l).length <= 75)).toBe(true);
+  });
+  it("schreibt MSP in den Titel, nur einmal", () => {
+    const bsx = dataset([lec({ module_pk: 6, class: "5Ea", weekday: 1, starts: 8 * H, ends: 10 * H })]).byKey.get("bsx|5Ea")!;
+    const res = buildIcs({
+      planName: "P",
+      term,
+      offerings: [bsx, base.byKey.get("gdb|2Da")!, base.byKey.get("webpr|0IFW-eng")!],
+      events: [],
+      weeks: 14,
+    });
+    const flat = res.text.replace(/\r\n /g, "");
+    expect(flat).toContain("SUMMARY:bsx (MSP): Beispielseminar\r\n");
+    expect(flat).toContain("SUMMARY:gdb (MSP): Grundkompetenz Datenbanken");
+    expect(flat).toContain("SUMMARY:webpr: Web Programming");
+    expect(flat).toContain("3 ECTS · mit Modulschlussprüfung (MSP)");
   });
   it("faltet lange Zeilen", () => {
     const folded = foldLine("DESCRIPTION:" + "ä".repeat(80));

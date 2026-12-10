@@ -175,5 +175,13 @@ export function buildDataset(
     .filter((c) => c && c !== "Unknown Course")
     .sort((a, b) => a.localeCompare(b, "de"));
 
-  return { term, revision, offerings, byKey, byModule, courses, source };
+  // Module ohne Termine (Projekte, Thesis) gibt es nur im Katalog, nicht in den Terminen
+  const allModules = new Map<string, Module>();
+  for (const m of modules.values()) if (!allModules.has(m.short)) allModules.set(m.short, m);
+  for (const o of offerings) allModules.set(o.module.short, o.module);
+  const unscheduled = [...allModules.values()]
+    .filter((m) => !byModule.has(m.short))
+    .sort((a, b) => a.short.localeCompare(b.short, "de"));
+
+  return { term, revision, offerings, byKey, byModule, modules: allModules, unscheduled, courses, source };
 }

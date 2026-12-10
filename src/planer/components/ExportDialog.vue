@@ -116,7 +116,7 @@ async function onBackupFile(e: Event) {
       if (typeof p?.name !== "string" || !Array.isArray(p.items)) continue;
       const items = p.items.filter((k): k is string => typeof k === "string").slice(0, 80);
       const events = (Array.isArray(p.events) ? p.events : []).filter(isValidEvent).slice(0, 80);
-      addPlan(newPlan(uniqueName(p.name.slice(0, 80)), String(p.term ?? ""), String(p.revision ?? ""), items, events), false);
+      addPlan(newPlan(uniqueName(p.name.slice(0, 80)), String(p.term ?? ""), String(p.revision ?? ""), items, events, p.extras), false);
       n++;
     }
     if (n === 0) throw new Error("leer");

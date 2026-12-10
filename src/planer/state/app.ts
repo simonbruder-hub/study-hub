@@ -5,14 +5,16 @@ import { diffPlan, type PlanChange } from "../domain/diff";
 import { conflictingIds, conflictPairs, conflictsFor, planEntries, weekStats } from "../domain/schedule";
 import { decodePlan, parseLegacyLink, type SharedPlan } from "../domain/share";
 import { plural, termLabel } from "../domain/time";
-import type { DataSource, Dataset, Offering, PersonalEvent, Plan, Revision, Term } from "../domain/types";
+import type { DataSource, Dataset, Module, Offering, PersonalEvent, Plan, Revision, Term } from "../domain/types";
 import {
   activePlan,
+  addExtra,
   addItem,
   addPlan,
   ensurePlan,
   newPlan,
   plansState,
+  removeExtra,
   removeItem,
   swapItem,
   uniqueName,
@@ -73,12 +75,25 @@ export const missingItems = computed<string[]>(() => {
   return plan.items.filter((k) => !ds.byKey.has(k));
 });
 
+/** Module ohne Termine im Plan (Projekte usw.); ein Kürzel, das der Katalog nicht mehr kennt, bleibt sichtbar. */
+export const plannedExtras = computed<Module[]>(() => {
+  const ds = dataset.value;
+  const plan = currentPlan.value;
+  if (!ds || !plan) return [];
+  return plan.extras.map(
+    (short) =>
+      ds.modules.get(short) ?? { pk: -1, short, name: "Nicht mehr im Modulkatalog", ects: null, msp: false, courses: [], internalId: null },
+  );
+});
+
 export const plannedKeys = computed(() => new Set(plannedOfferings.value.map((o) => o.key)));
-export const plannedModules = computed(() => new Set(plannedOfferings.value.map((o) => o.module.short)));
+export const plannedModules = computed(
+  () => new Set([...plannedOfferings.value.map((o) => o.module.short), ...plannedExtras.value.map((m) => m.short)]),
+);
 export const entries = computed(() => planEntries(plannedOfferings.value, currentPlan.value?.events ?? []));
 export const conflictIds = computed(() => conflictingIds(entries.value));
 export const conflicts = computed(() => conflictPairs(entries.value));
-export const stats = computed(() => weekStats(plannedOfferings.value));
+export const stats = computed(() => weekStats(plannedOfferings.value, plannedExtras.value));
 
 // ---------- Laden ----------
 
@@ -130,7 +145,9 @@ export async function boot() {
   const latestTerm = app.terms[0];
   const plan = app.shared ?? ensurePlan(latestTerm.name, latestTerm.revisions[0].name);
   const term = app.terms.find((t) => t.name === plan.term) ?? latestTerm;
-  if (!app.shared && !app.terms.some((t) => t.name === plan.term) && plan.items.length === 0) plan.term = term.name;
+  if (!app.shared && !app.terms.some((t) => t.name === plan.term) && plan.items.length === 0 && plan.extras.length === 0) {
+    plan.term = term.name;
+  }
 
   try {
     await openRevision(term, term.revisions[0]);
@@ -297,7 +314,7 @@ export async function selectTerm(name: string) {
   if (!term || app.shared) return;
   const plan = activePlan();
   if (plan && plan.term !== name) {
-    if (plan.items.length === 0 && plan.events.length === 0) {
+    if (plan.items.length === 0 && plan.events.length === 0 && plan.extras.length === 0) {
       plan.term = name;
       plan.revision = "";
     } else {
@@ -395,6 +412,18 @@ export function removeKey(key: string) {
   toast(`${offeringLabel(key)} entfernt.`, { action: undo ? { label: "Rückgängig", run: undo } : undefined });
 }
 
+/** Modul ohne Termine (Projekt, Thesis) in den Plan nehmen oder wieder entfernen. */
+export function toggleExtra(short: string) {
+  const plan = guardReadOnly();
+  if (!plan) return;
+  if (plan.extras.includes(short)) {
+    const undo = removeExtra(plan, short);
+    toast(`${short} entfernt.`, { action: undo ? { label: "Rückgängig", run: undo } : undefined });
+    return;
+  }
+  addExtra(plan, short);
+}
+
 export function openEventDraft(partial: Partial<PersonalEvent> = {}) {
   if (!guardReadOnly()) return;
   app.ui.eventDraft = {
@@ -414,7 +443,7 @@ export function openEventDraft(partial: Partial<PersonalEvent> = {}) {
 export function saveSharedAsOwn() {
   const s = app.shared;
   if (!s) return;
-  const plan = newPlan(uniqueName(s.name), s.term, s.revision, s.items, s.events);
+  const plan = newPlan(uniqueName(s.name), s.term, s.revision, s.items, s.events, s.extras);
   addPlan(plan);
   closeShared();
   toast(`Als «${plan.name}» gespeichert.`, { kind: "success" });
