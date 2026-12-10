@@ -88,6 +88,11 @@ Als Nächstes die Punkte unter «Offen».
   (`planer/daten/`), nie ins Repo. Unveränderte Versionen übernimmt er von der laufenden Seite.
 - 09.12.2026 (Aufgabe 14): Die Seite des Semesterplaners hat `noindex`, damit ihn in Suchmaschinen niemand für den
   offiziellen Modulplaner hält.
+- 10.12.2026: Lernstoff für Fächer ohne Formelbuch kommt nach `faecher/<fach>/`, zuerst `spanisch-a1/`: `01_wissen/`
+  (eine Datei pro Thema), `02_uebungen/`, `03_loesungen/` mit Fehlerprotokoll, dazu `README.md` (Prüfung, Fahrplan) und
+  `CLAUDE.md` (Regeln für den Tutor, Quiz-Modus mit wenig Tokens). In eigenen Worten, die Originale der Dozierenden
+  bleiben auf Moodle. Das Quiz `quiz.html` ist eine eigenständige Seite ohne Build und Server, der Lernstand bleibt im
+  Browser. Der Schreibregeln-Test prüft auch `faecher/`.
 
 ## Offen
 

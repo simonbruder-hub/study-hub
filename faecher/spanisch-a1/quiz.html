@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz Spanisch A1</title>
+<meta name="claude:search" content="Interaktives Quiz zu Grammatik und Wortschatz für Spanisch A1, Unidades 1 bis 6. Man wählt Themen, beantwortet Auswahl- und Eingabefragen und sieht sofort, ob die Antwort stimmt, mit kurzer Regel dazu. Eine grosse Fragekarte auf gelbem Grund, ein Fortschrittsstreifen und Balken zum Lernstand pro Thema. Ähnlich wie Lernkarten oder ein Vokabeltrainer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: lively, clear, nothing in the way
+   IDEA a stack of Spanish class index cards on a sun yellow desk, graded with a red teacher stamp
+   PICTURE the large question card with its progress rail and big answer buttons; the stamp at the end of a round
+   COLOUR sun yellow field, white card, brown black ink, rojo accent, green only for right answers
+   TYPE Lexend 700 for title and questions, Lexend 400 for text
+   LAYOUT laptop: yellow band with title row and the card beneath, then setup and progress side by side; phone: title, card, setup, progress */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141416);--ink:light-dark(#1f1a14,#f4efe4);--sun:light-dark(#ffcd2e,#2b230a);--sunink:light-dark(#1f1a14,#ffe49a);--card:light-dark(#ffffff,#1e1e23);--line:light-dark(#e6dbbd,#3a3a42);--soft:light-dark(#fff6d8,#26262d);--rojo:light-dark(#c8102e,#ff6075);--ok:light-dark(#11793c,#55d18f);--muted:light-dark(#685e52,#bbb2a3)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.top{background:var(--sun);color:var(--sunink);padding-bottom:clamp(32px,4.5vw,60px)}
+.wrap{max-width:1040px;margin:0 auto}
+.head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 24px;margin:0 auto 18px;max-width:820px}
+h1{font-size:clamp(30px,4.2vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:700;text-wrap:balance}
+.due{margin:0;font-weight:600}
+.card{background:var(--card);color:var(--ink);border-radius:18px;padding:clamp(18px,3vw,32px);max-width:820px;margin:0 auto;box-shadow:0 7px 0 -2px color-mix(in srgb,var(--card) 72%,var(--sun)),0 14px 0 -4px color-mix(in srgb,var(--card) 45%,var(--sun)),0 1px 2px color-mix(in srgb,var(--ink) 25%,transparent)}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:8px 12px;flex-wrap:wrap}
+.tag{font-size:14px;font-weight:600;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:4px 12px}
+.count{font-size:14px;color:var(--muted);white-space:nowrap}
+.rail{display:flex;gap:3px;margin:14px 0 20px}
+.rail i{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.rail i.ok{background:var(--ok)}
+.rail i.no{background:var(--rojo)}
+.rail i.cur{background:var(--ink)}
+.q{font-size:clamp(22px,2.8vw,30px);line-height:1.25;font-weight:700;letter-spacing:-.01em;margin:0 0 20px;text-wrap:balance;overflow-wrap:anywhere}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;min-height:56px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:18px;cursor:pointer}
+.opt b{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-size:14px}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 13%,var(--card))}
+.opt.wrong{border-color:var(--rojo);background:color-mix(in srgb,var(--rojo) 11%,var(--card))}
+.opt:disabled{cursor:default}
+.typed{display:grid;gap:10px}
+.typed input{font:inherit;font-size:20px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+.typed input:focus{outline:none;border-color:var(--ink)}
+.keys{display:flex;flex-wrap:wrap;gap:6px}
+.key{min-width:44px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:inherit;font-size:18px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--rojo);outline-offset:2px}
+.btn{min-height:44px;padding:8px 18px;border-radius:12px;border:2px solid var(--ink);background:transparent;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.btn.main{background:var(--rojo);border-color:var(--rojo);color:#fff}
+.fb{margin-top:18px;padding:14px 16px;border-radius:12px}
+.fb.ok{background:color-mix(in srgb,var(--ok) 13%,var(--card))}
+.fb.no{background:color-mix(in srgb,var(--rojo) 11%,var(--card))}
+.fb strong{font-size:18px}
+.fb.ok strong{color:var(--ok)}
+.fb.no strong{color:var(--rojo)}
+.fb p{margin:6px 0 0}
+.fb small{display:block;margin-top:6px;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.hint{font-size:13px;color:var(--muted)}
+.end{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.stamp{flex:none;width:128px;height:128px;border:5px solid var(--rojo);border-radius:50%;color:var(--rojo);display:grid;place-content:center;text-align:center;transform:rotate(-9deg);animation:land .45s ease-out}
+.stamp b{font-size:46px;line-height:1}
+.stamp span{font-size:14px;font-weight:600}
+@keyframes land{from{transform:rotate(-24deg) scale(1.5);opacity:0}to{transform:rotate(-9deg) scale(1);opacity:1}}
+.end h2{font-size:24px;margin:0 0 4px;line-height:1.2}
+.errs{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.errs li{display:grid;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+.errs .ans{color:var(--muted);font-size:14px}
+.cols{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.panel h2{font-size:22px;margin:0 0 8px;line-height:1.2}
+.grp{margin:14px 0 6px;font-weight:600;font-size:14px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:40px;padding:6px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.chip small{color:var(--muted);margin-left:6px;font-size:13px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip[aria-pressed=true] small{color:inherit;opacity:.75}
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:12px;overflow:hidden}
+.seg button{min-height:40px;min-width:56px;border:0;background:transparent;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.st{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) auto;gap:10px;align-items:center;padding:4px 0;font-size:14px}
+.bar{height:10px;border-radius:5px;background:var(--soft);border:1px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok)}
+.num{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--muted);min-width:3.2em;text-align:right}
+.note{font-size:13px;color:var(--muted);margin:28px auto 0;max-width:1040px}
+@media(prefers-reduced-motion:reduce){.stamp{animation:none}}
+@media(max-width:720px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.opts{grid-template-columns:minmax(0,1fr)}.opt{font-size:17px}.st{grid-template-columns:minmax(0,8.5em) minmax(0,1fr) auto}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div class="wrap">
+    <div class="head"><h1>Quiz Spanisch A1</h1><p class="due" id="due">Prüfung am Do 17.12. um 17:30</p></div>
+    <section class="card" id="card" aria-live="polite"><p class="q">Fragen werden geladen ...</p></section>
+  </div>
+</header>
+<main class="band">
+  <div class="wrap cols">
+    <section class="panel" id="setup">
+      <h2>Runde einstellen</h2>
+      <div id="chips"></div>
+      <div class="row"><button class="btn" data-q="all">Alle Themen</button><button class="btn" data-q="g">Grammatik</button><button class="btn" data-q="w">Wortschatz</button><button class="btn" data-q="none">Keine</button></div>
+      <div class="row"><span>Fragen pro Runde</span><div class="seg" id="seg" role="group" aria-label="Fragen pro Runde"><button data-n="10">10</button><button data-n="20">20</button><button data-n="0">Alle</button></div></div>
+      <div class="row"><button class="btn main" id="start">Neue Runde</button><button class="btn" id="errs">Nur meine Fehler</button></div>
+    </section>
+    <section class="panel" id="stand">
+      <h2>Dein Stand</h2>
+      <p class="hint">Grün: Fragen, die du zuletzt richtig beantwortet hast.</p>
+      <div id="rows"></div>
+      <div class="row"><button class="btn" id="reset">Stand zurücksetzen</button></div>
+    </section>
+  </div>
+  <p class="note">Eigene Fragen zu den Zusammenfassungen in faecher/spanisch-a1 (Repo study-hub), Aula internacional Plus 1, Unidades 1 bis 6. Akzente und ñ zählen wie in der Prüfung, Gross- und Kleinschreibung und Satzzeichen nicht. Der Stand bleibt nur in diesem Browser.</p>
+</main>
+<script>
+{
+// Themen: Kürzel, Name, Datei in 01_wissen/
+const T={
+g1:["Präsens regelmässig","grammatik/01_praesens_regelmaessig.md"],
+g2:["ser, estar, tener, hay","grammatik/02_ser_estar_tener_hay.md"],
+g3:["Vokalwechsel, unregelmässig","grammatik/03_vokalwechsel_unregelmaessig.md"],
+g4:["Reflexive Verben","grammatik/04_reflexive_verben.md"],
+g5:["Fragewörter","grammatik/05_fragewoerter.md"],
+g6:["Demonstrativa","grammatik/06_demonstrativa.md"],
+g7:["muy und mucho","grammatik/07_muy_mucho.md"],
+g8:["Possessiva","grammatik/08_possessiva.md"],
+g9:["gustar","grammatik/09_gustar.md"],
+g10:["Artikel, por, para","grammatik/10_artikel_adjektive_por_para.md"],
+w1:["Persönliche Angaben","wortschatz/01_persoenliche_angaben.md"],
+w2:["Familie, Aussehen","wortschatz/02_familie.md"],
+w3:["Berufe","wortschatz/03_berufe.md"],
+w4:["Wetter, Orte","wortschatz/04_wetter_orte.md"],
+w5:["Kleidung, Farben","wortschatz/05_kleidung_farben.md"],
+w6:["Alltag, Häufigkeit","wortschatz/06_alltag.md"],
+w7:["Uhrzeit","wortschatz/07_uhrzeit.md"],
+w8:["Zahlen","wortschatz/08_zahlen.md"],
+w9:["Freizeit","wortschatz/09_freizeit.md"]
+};
+// Fragenkatalog: [id, Thema, Frage, Antwort, Erklärung]
+// Antwort als Liste: Auswahl, die erste ist richtig (wird gemischt). Als Text: Eingabe, Varianten mit | trennen.
+// ids nie ändern oder neu vergeben: der Lernstand hängt daran.
+const Q=[
+["g1-01","g1","Konjugiere: hablar (vosotros)","habláis","vosotros: Endung -áis mit Akzent."],
+["g1-02","g1","Nosotros ... en Brugg. (vivir)",["vivimos","vivemos","viven","vivamos"],"-ir hat bei nosotros -imos, -er hätte -emos."],
+["g1-03","g1","Konjugiere: comer (tú)","comes","-er: tú endet auf -es."],
+["g1-04","g1","Konjugiere: estudiar (yo)","estudio","Der Stamm estudi- bleibt ganz, dazu -o."],
+["g1-05","g1","¿Usted ... alemán? (hablar)",["habla","hablas","hablan","hablo"],"usted wird wie él konjugiert."],
+["g1-06","g1","Konjugiere: escribir (ellos)","escriben","-ir: ellos endet auf -en, wie bei -er."],
+["g1-07","g1","Konjugiere: leer (vosotros)","leéis","-er: vosotros endet auf -éis."],
+["g1-08","g1","Welche Form ist falsch?",["escribéis","coméis","vivís","habláis"],"-ir hat bei vosotros -ís: escribís."],
+["g1-09","g1","Konjugiere: ver (yo)","veo","ver behält das e: veo."],
+["g1-10","g1","Übersetze: Wir arbeiten viel.","trabajamos mucho|nosotros trabajamos mucho","mucho nach dem Verb bleibt unverändert."],
+["g1-11","g1","Konjugiere: llamarse (tú)","te llamas","Reflexiv: te + llamas."],
+["g1-12","g1","Mis amigos ... en un restaurante. (cenar)",["cenan","cenamos","cena","cenáis"],"Mis amigos = ellos: -an."],
+["g2-01","g2","Madrid ... en el centro de España.",["está","es","hay","tiene"],"Lage von etwas Bestimmtem: estar."],
+["g2-02","g2","En mi barrio ... un parque muy bonito.",["hay","está","es","tiene"],"Existenz mit un, una: hay."],
+["g2-03","g2","Laura ... profesora.",["es","está","hay","tiene"],"Beruf mit ser, ohne Artikel."],
+["g2-04","g2","Mi hermano ... veinticinco años.",["tiene","es","está","hay"],"Alter mit tener."],
+["g2-05","g2","Konjugiere: tener (yo)","tengo","tener: yo tengo, tú tienes."],
+["g2-06","g2","Konjugiere: estar (vosotros)","estáis","estar: vosotros estáis, mit Akzent."],
+["g2-07","g2","Konjugiere: ser (nosotros)","somos","ser: somos."],
+["g2-08","g2","Konjugiere: ser (vosotros)","sois","ser: vosotros sois, ohne Akzent."],
+["g2-09","g2","¿Dónde ... la farmacia?",["está","hay","es","tiene"],"Bestimmter Artikel la: estar."],
+["g2-10","g2","¿... una farmacia por aquí?",["Hay","Está","Es","Tiene"],"Irgendeine, mit una: hay."],
+["g2-11","g2","Él ... el pelo corto y los ojos azules.",["tiene","es","lleva","está"],"Aussehen mit Nomen: tener."],
+["g2-12","g2","Ella ... gafas y un jersey rojo.",["lleva","es","está","hay"],"Brille und Kleidung: llevar."],
+["g2-13","g2","Übersetze: Ich bin müde. (als Mann)","estoy cansado","Befinden mit estar."],
+["g2-14","g2","Chile ... un país latinoamericano.",["es","está","hay","tiene"],"Was etwas ist: ser."],
+["g2-15","g2","En Suiza ... muchos lagos.",["hay","están","son","tienen"],"Existenz mit muchos: hay."],
+["g2-16","g2","Mi amigo ... alto y moreno.",["es","está","tiene","lleva"],"Eigenschaften mit ser."],
+["g3-01","g3","Konjugiere: poder (nosotros)","podemos","nosotros bleibt ohne Wechsel."],
+["g3-02","g3","Konjugiere: querer (tú)","quieres","e → ie bei tú."],
+["g3-03","g3","Konjugiere: dormir (tú)","duermes","o → ue. Die Lösung im Repaso schreibt fälschlich duermo."],
+["g3-04","g3","Konjugiere: pedir (él)","pide","e → i: pide."],
+["g3-05","g3","Konjugiere: jugar (yo)","juego","jugar ist das einzige Verb mit u → ue."],
+["g3-06","g3","Konjugiere: empezar (ellos)","empiezan","e → ie bei ellos."],
+["g3-07","g3","Konjugiere: preferir (nosotros)","preferimos","nosotros ohne Wechsel, -ir: -imos."],
+["g3-08","g3","Konjugiere: volver (yo)","vuelvo","o → ue."],
+["g3-09","g3","Konjugiere: servir (yo)","sirvo","e → i."],
+["g3-10","g3","Konjugiere: hacer (yo)","hago","Unregelmässige yo-Form."],
+["g3-11","g3","Konjugiere: salir (yo)","salgo","Unregelmässige yo-Form."],
+["g3-12","g3","Konjugiere: poner (yo)","pongo","Unregelmässige yo-Form."],
+["g3-13","g3","Konjugiere: ir (nosotros)","vamos","ir: voy, vas, va, vamos, vais, van."],
+["g3-14","g3","Welcher Wechsel gilt für pedir?",["e → i","e → ie","o → ue","u → ue"],"pido, pides. Im Material L11 steht fälschlich e → ie."],
+["g3-15","g3","Welche Form ist richtig?",["podemos","puedemos","pudemos","puedimos"],"Kein Wechsel bei nosotros."],
+["g3-16","g3","Konjugiere: tener (tú)","tienes","yo tengo, aber tú tienes (e → ie)."],
+["g3-17","g3","Mañana (yo) ... que trabajar.",["tengo","quiero","puedo","tiene"],"tener que + Infinitiv = müssen."],
+["g3-18","g3","Estos zapatos ... cincuenta euros. (costar)","cuestan","o → ue, Plural: cuestan."],
+["g3-19","g3","Übersetze: Wir wollen Spanisch lernen.","queremos aprender español|nosotros queremos aprender español","querer + Infinitiv; nosotros ohne Wechsel."],
+["g3-20","g3","Juego ... fútbol.",["al","el","a","de"],"jugar a + el = al."],
+["g3-21","g3","Konjugiere: entender (vosotros)","entendéis","vosotros ohne Wechsel."],
+["g3-22","g3","¿Qué ... (tú), té o café? (preferir)","prefieres","e → ie bei tú."],
+["g4-01","g4","Konjugiere: levantarse (yo)","me levanto","Pronomen me vor dem Verb."],
+["g4-02","g4","Konjugiere: ducharse (nosotros)","nos duchamos","nos + duchamos."],
+["g4-03","g4","Konjugiere: acostarse (ella)","se acuesta","o → ue und se."],
+["g4-04","g4","Konjugiere: vestirse (yo)","me visto","e → i und me."],
+["g4-05","g4","Konjugiere: despertarse (tú)","te despiertas","e → ie und te."],
+["g4-06","g4","Tengo que ... a las seis. (levantarse)",["levantarme","levantarse","me levanto","levantarte"],"Beim Infinitiv hängt das Pronomen der Person an."],
+["g4-07","g4","Me lavo ... dientes.",["los","mis","mi","sus"],"Körperteile mit Artikel statt Possessiv."],
+["g4-08","g4","Welches Verb ist nicht reflexiv?",["desayunar","ducharse","vestirse","acostarse"],"desayunar braucht kein Pronomen."],
+["g4-09","g4","Konjugiere: lavarse (vosotros)","os laváis","os + laváis."],
+["g4-10","g4","dormirse heisst ...",["einschlafen","schlafen","aufwachen","sich hinlegen"],"dormir = schlafen, dormirse = einschlafen."],
+["g4-11","g4","Übersetze: Er steht um sieben Uhr auf.","se levanta a las siete|él se levanta a las siete","levantarse ist reflexiv; a las siete."],
+["g4-12","g4","Konjugiere: llamarse (ellos)","se llaman","se + llaman."],
+["g4-13","g4","¿A qué hora ... (vosotros)? (acostarse)",["os acostáis","os acuestáis","se acuestan","nos acostamos"],"vosotros ohne Wechsel."],
+["g4-14","g4","Los domingos (nosotros) no ... temprano. (levantarse)","nos levantamos","no steht vor dem Pronomen."],
+["g5-01","g5","¿... te llamas?",["Cómo","Qué","Cuál","Quién"],"Nach dem Namen fragt man mit cómo."],
+["g5-02","g5","¿... es tu número de teléfono?",["Cuál","Qué","Cómo","Cuánto"],"Angaben: ¿Cuál es tu ...?"],
+["g5-03","g5","¿... años tienes?",["Cuántos","Cuánto","Cuántas","Qué"],"el año ist männlich, Plural: cuántos."],
+["g5-04","g5","¿De ... eres?",["dónde","donde","qué","cuál"],"Fragewörter tragen immer einen Akzent."],
+["g5-05","g5","¿... lenguas hablas?",["Qué","Cuál","Cuáles","Cómo"],"Direkt vor einem Nomen: qué."],
+["g5-06","g5","¿... prefieres, el rojo o el azul?",["Cuál","Qué","Cómo","Quién"],"Auswahl aus einer Menge: cuál."],
+["g5-07","g5","¿... estudias español? Porque quiero viajar.",["Por qué","Porque","Para qué","Qué"],"Frage: por qué (getrennt, Akzent), Antwort: porque."],
+["g5-08","g5","Frage nach dem Beruf (tú), mit dedicarse:","a qué te dedicas","¿A qué te dedicas?"],
+["g5-09","g5","Frage nach dem Alter (usted):","cuántos años tiene|cuántos años tiene usted","usted: 3. Person, tiene."],
+["g5-10","g5","¿... hermanas tienes?",["Cuántas","Cuántos","Cuánta","Cuánto"],"hermanas: weiblich Plural."],
+["g5-11","g5","¿... empieza la clase? A las cinco y media.",["A qué hora","Qué hora","Cuándo hora","Cuánto"],"Zeitpunkt: ¿A qué hora ...?"],
+["g5-12","g5","Frage: Woher bist du?","de dónde eres","¿De dónde eres?"],
+["g5-13","g5","¿... son tus aficiones?",["Cuáles","Qué","Cuál","Cómo"],"Plural: cuáles."],
+["g5-14","g5","¿... cuesta este jersey?",["Cuánto","Cuántos","Cuál","Qué"],"Preis: ¿Cuánto cuesta?"],
+["g6-01","g6","... jersey es muy bonito.",["Este","Esto","Esta","Estos"],"el jersey: este."],
+["g6-02","g6","... gafas son caras.",["Estas","Estos","Esta","Esto"],"las gafas: estas."],
+["g6-03","g6","¿Qué es ...?",["esto","este","esta","estos"],"Etwas Unbekanntes ohne Nomen: esto."],
+["g6-04","g6","Me gustan ... zapatos.",["estos","estes","estas","esto"],"los zapatos: estos."],
+["g6-05","g6","... falda está en rebajas.",["Esta","Este","Esto","Estas"],"la falda: esta."],
+["g6-06","g6","Übersetze: diese Jeans (hier, los vaqueros)","estos vaqueros","los vaqueros: estos."],
+["g6-07","g6","Welche Form ist falsch?",["esto jersey","este jersey","esta chaqueta","estos vaqueros"],"esto steht nie vor einem Nomen."],
+["g6-08","g6","Demonstrativ für ... camisetas (hier):","estas","las camisetas: estas."],
+["g7-01","g7","Hace ... calor.",["mucho","muy","mucha","muchos"],"calor ist ein Nomen (el calor)."],
+["g7-02","g7","Es un país ... grande.",["muy","mucho","mucha","muchos"],"Vor Adjektiv: muy."],
+["g7-03","g7","Hay ... gente en la playa.",["mucha","mucho","muchas","muy"],"la gente ist weiblich Singular."],
+["g7-04","g7","En Zúrich hay ... museos.",["muchos","muchas","mucho","muy"],"los museos: muchos."],
+["g7-05","g7","Me gusta ... el chocolate.",["mucho","muy","mucha","muchos"],"Nach dem Verb: mucho."],
+["g7-06","g7","Hace ... buen tiempo.",["muy","mucho","mucha","muchos"],"buen ist ein Adjektiv: muy."],
+["g7-07","g7","México tiene ... ciudades interesantes.",["muchas","muchos","mucha","muy"],"las ciudades: muchas."],
+["g7-08","g7","Llueve ... en noviembre.",["mucho","muy","mucha","muchas"],"Nach dem Verb: mucho."],
+["g7-09","g7","Está ... nublado.",["muy","mucho","mucha","muchos"],"nublado ist ein Adjektiv: muy."],
+["g7-10","g7","Tengo ... problemas con el ordenador.",["muchos","muchas","mucha","muy"],"el problema ist männlich."],
+["g7-11","g7","Mi abuela es ... simpática.",["muy","mucha","mucho","muchas"],"Vor Adjektiv: muy, unveränderlich."],
+["g8-01","g8","[yo] ... padres viven en Basilea.",["Mis","Mi","Sus","Tus"],"Mehrere Dinge: mis."],
+["g8-02","g8","[nosotros] ... casa es pequeña.",["Nuestra","Nuestro","Nuestros","Nuestras"],"la casa: nuestra."],
+["g8-03","g8","[vosotros] ¿Es este ... coche?",["vuestro","vuestra","vuestros","su"],"el coche: vuestro."],
+["g8-04","g8","[usted] Señora Pérez, ¿cómo se llama ... hijo?",["su","tu","vuestro","mi"],"usted: su."],
+["g8-05","g8","[ellos] ... cosas siempre están en el suelo.",["Sus","Su","Suyas","Tus"],"Mehrere Dinge: sus."],
+["g8-06","g8","[tú] ¿Dónde está ... móvil?",["tu","tú","tus","su"],"Possessiv tu ohne Akzent; tú mit Akzent heisst du."],
+["g8-07","g8","[nosotros] ... hijos","nuestros","los hijos: nuestros."],
+["g8-08","g8","[vosotras] ... habitación","vuestra","la habitación: vuestra."],
+["g8-09","g8","Welche Form ist richtig?",["mi casa","la mi casa","mía casa","la casa mi"],"Kein Artikel vor dem Possessiv."],
+["g8-10","g8","[él] ... hermanas son simpáticas.",["Sus","Su","Tus","Mis"],"Mehrere Dinge: sus."],
+["g8-11","g8","[nosotros, zwei Männer] En ... escuela hay doce estudiantes.",["nuestra","nuestro","nuestros","nuestras"],"Genus vom Nomen: la escuela."],
+["g9-01","g9","A mí ... leer.",["me gusta","me gustan","gusto","me gustas"],"Infinitiv: gusta."],
+["g9-02","g9","A nosotros ... las clases de español.",["nos gustan","nos gusta","os gustan","les gustan"],"Plural: gustan; nosotros: nos."],
+["g9-03","g9","A Natalia ... el chocolate.",["le gusta","gusta","la gusta","les gusta"],"Bei Namen: a + Name + le."],
+["g9-04","g9","A mis padres ... viajar.",["les gusta","le gusta","les gustan","se gusta"],"ellos: les; Infinitiv: gusta."],
+["g9-05","g9","A vosotros ... el fútbol. (gustar)","os gusta","vosotros: os."],
+["g9-06","g9","A ti ... las películas de miedo. (gustar)","te gustan","Plural: gustan."],
+["g9-07","g9","«No me gusta el fútbol.» Ich auch nicht: «A mí ...»",["tampoco","también","sí","no"],"Minus und gleiche Meinung: tampoco."],
+["g9-08","g9","«Me encanta el cine.» Ich nicht: «A mí ...»",["no","tampoco","sí","también"],"Plus und andere Meinung: no."],
+["g9-09","g9","«No me gustan los lunes.» Ich schon: «A mí ...»",["sí","también","tampoco","no"],"Minus und andere Meinung: sí."],
+["g9-10","g9","Übersetze: Mir gefallen Hunde.","me gustan los perros|a mí me gustan los perros","Plural: gustan, mit Artikel los."],
+["g9-11","g9","Welcher Satz ist falsch?",["Me gustan leer.","Me gusta leer y bailar.","Me gustan los gatos.","Nos gusta viajar."],"Infinitive immer mit gusta."],
+["g9-12","g9","A ellos ... los deportes de invierno. (encantar)","les encantan","encantar geht wie gustar."],
+["g10-01","g10","Estudio español ... viajar a México.",["para","por","porque","por qué"],"para + Infinitiv = um zu."],
+["g10-02","g10","Estudio español ... me gusta.",["porque","para","por","por qué"],"porque + Satz = weil."],
+["g10-03","g10","Aprendo inglés ... mi trabajo.",["por","para","porque","por qué"],"por + Nomen = wegen."],
+["g10-04","g10","Artikel: ... problema",["el","la","los","una"],"el problema ist männlich."],
+["g10-05","g10","Artikel: ... mano",["la","el","un","los"],"la mano ist weiblich."],
+["g10-06","g10","Voy ... cine.",["al","a el","del","en el"],"a + el = al."],
+["g10-07","g10","Plural: la ciudad","las ciudades","Konsonant + es."],
+["g10-08","g10","Plural: el lápiz","los lápices","-z wird zu -ces."],
+["g10-09","g10","una chica ... (deutsch)",["alemana","alemán","alemanas","alemane"],"Nationalität auf Konsonant: + a, der Akzent fällt weg."],
+["g10-10","g10","Es el río ... largo de España.",["más","muy","mucho","el más"],"Superlativ: el + Nomen + más + Adjektiv + de."],
+["g10-11","g10","Plural: el país","los países","Konsonant + es."],
+["g10-12","g10","Artikel: ... día",["el","la","las","una"],"el día ist männlich."],
+["w1-01","w1","Nationalität, weiblich: Schweiz","suiza","Klein geschrieben."],
+["w1-02","w1","Nationalität, weiblich: Frankreich","francesa","francés, francesa: der Akzent fällt weg."],
+["w1-03","w1","der Nachname",["el apellido","el nombre","el sobrenombre","la edad"],"el nombre ist der Vorname."],
+["w1-04","w1","Spanisch mit Artikel: die Muttersprache","la lengua materna",""],
+["w1-05","w1","Welche Schreibung ist richtig?",["Soy suizo.","Soy Suizo.","Soy un suizo.","Estoy suizo."],"Nationalität klein, mit ser, ohne Artikel."],
+["w1-06","w1","Begrüssung um 16 Uhr:",["Buenas tardes","Buenos días","Buenas noches","Hasta luego"],"buenas tardes: vom Mittagessen bis zur Dunkelheit."],
+["w1-07","w1","Nationalität, männlich: Deutschland","alemán",""],
+["w1-08","w1","Spanisch mit Artikel: die Adresse","la dirección",""],
+["w1-09","w1","Ich spreche Deutsch:",["Hablo alemán.","Hablo el alemán.","Hablo Alemán.","Hablo de alemán."],"Nach hablar ohne Artikel, Sprache klein."],
+["w1-10","w1","Spanisch mit Artikel: die Hobbys","las aficiones",""],
+["w1-11","w1","Nationalität: USA",["estadounidense","americano","estadosunidense","unidense"],"Gleich für beide Geschlechter."],
+["w1-12","w1","Freut mich (als Mann):","encantado|mucho gusto","Als Frau: encantada."],
+["w2-01","w2","Es el hijo de mis tíos.","el primo",""],
+["w2-02","w2","Es la madre de mi madre.","la abuela",""],
+["w2-03","w2","Es la hija de mi hermana.","la sobrina",""],
+["w2-04","w2","Es el hermano de mi padre.","el tío",""],
+["w2-05","w2","Es la hija de mi hija.","la nieta",""],
+["w2-06","w2","los hermanos heisst ...",["die Geschwister oder die Brüder","nur die Brüder","die Cousins","die Eltern"],"Männlicher Plural umfasst beide Geschlechter."],
+["w2-07","w2","Er hat einen Bart:",["Tiene barba.","Es barba.","Está barba.","Hay barba."],"Aussehen mit Nomen: tener."],
+["w2-08","w2","Sie ist blond:",["Es rubia.","Tiene rubia.","Está rubia.","Lleva rubia."],"Adjektiv: ser."],
+["w2-09","w2","Spanisch mit Artikel: der Ehemann","el marido|el esposo",""],
+["w2-10","w2","Spanisch mit Artikel: die Eltern","los padres",""],
+["w2-11","w2","Er hat blaue Augen:",["Tiene los ojos azules.","Es los ojos azules.","Tiene los ojos azul.","Lleva los ojos azules."],"tener + los ojos, Farbe im Plural."],
+["w2-12","w2","fleissig (männlich):","trabajador",""],
+["w2-13","w2","meine ältere Schwester:",["mi hermana mayor","mi hermana menor","mi hermana vieja","mi hermana grande"],"mayor = älter, menor = jünger."],
+["w2-14","w2","Spanisch mit Artikel: die Grosseltern","los abuelos",""],
+["w2-15","w2","Es el padre de mi marido.","el suegro",""],
+["w3-01","w3","Spanisch mit Artikel: die Krankenpflegerin","la enfermera",""],
+["w3-02","w3","Spanisch mit Artikel: der Kellner","el camarero",""],
+["w3-03","w3","Spanisch mit Artikel: die Ingenieurin","la ingeniera",""],
+["w3-04","w3","Ich bin Ingenieur:",["Soy ingeniero.","Soy un ingeniero.","Estoy ingeniero.","Tengo ingeniero."],"Beruf: ser ohne Artikel."],
+["w3-05","w3","Spanisch mit Artikel: die Journalistin","la periodista","-ista bleibt gleich."],
+["w3-06","w3","Weibliche Form von el actor:",["la actriz","la actora","la actor","la actresa"],"Ausnahme: actor, actriz."],
+["w3-07","w3","Spanisch mit Artikel: der Elektriker","el electricista",""],
+["w3-08","w3","Wo arbeitet ein camarero?",["en un restaurante","en un hospital","en un taller","en un colegio"],""],
+["w3-09","w3","in einer Werkstatt:","en un taller",""],
+["w3-10","w3","¿A qué te dedicas? fragt nach ...",["dem Beruf","dem Alter","der Herkunft","den Hobbys"],""],
+["w3-11","w3","Spanisch mit Artikel: die Verkäuferin","la dependienta",""],
+["w3-12","w3","Spanisch mit Artikel: der Arzt","el médico",""],
+["w4-01","w4","Es ist sonnig:",["Hace sol.","Está sol.","Es sol.","Tiene sol."],"hace + Nomen."],
+["w4-02","w4","Es ist bewölkt:",["Está nublado.","Hace nublado.","Hay nublado.","Es nublado."],"estar + Adjektiv."],
+["w4-03","w4","Es regnet.","llueve","llover, o → ue."],
+["w4-04","w4","Es schneit.","nieva","nevar, e → ie."],
+["w4-05","w4","Es gewittert:",["Hay tormenta.","Hace tormenta.","Está tormenta.","Es tormenta."],"hay + Nomen."],
+["w4-06","w4","Es ist kalt (Wetter).","hace frío","hace + Nomen."],
+["w4-07","w4","Spanisch mit Artikel: der Sommer","el verano",""],
+["w4-08","w4","Spanisch mit Artikel: der Herbst","el otoño",""],
+["w4-09","w4","Zúrich ... en el norte de Suiza.",["está","es","hay","tiene"],"Lage: estar."],
+["w4-10","w4","neben dem Hotel:","al lado del hotel","de + el = del."],
+["w4-11","w4","im Norden:",["en el norte","en la norte","en norte","a el norte"],""],
+["w4-12","w4","Es ist 20 Grad.","hace veinte grados",""],
+["w4-13","w4","Spanisch mit Artikel: der Winter","el invierno",""],
+["w5-01","w5","Spanisch mit Artikel: der Pullover","el jersey",""],
+["w5-02","w5","Spanisch mit Artikel: die Jeans","los vaqueros",""],
+["w5-03","w5","Spanisch mit Artikel: der Rock","la falda",""],
+["w5-04","w5","una camisa ... (weiss)",["blanca","blanco","blancas","blancos"],"Farbe passt sich an: blanca."],
+["w5-05","w5","unos pantalones ... (grau)",["grises","gris","grisos","grisas"],"Konsonant: Plural + es."],
+["w5-06","w5","unos zapatos ... (braun)",["marrones","marrón","marrónes","marrons"],"marrón: Plural marrones, der Akzent fällt weg."],
+["w5-07","w5","Me gustan estas gafas. Me ... llevo.",["las","lo","la","los"],"las gafas: las."],
+["w5-08","w5","Este jersey es bonito. Me ... llevo.",["lo","la","los","las"],"el jersey: lo."],
+["w5-09","w5","Spanisch mit Artikel: die Grösse (Kleidung)","la talla",""],
+["w5-10","w5","¿Qué tal me queda? heisst ...",["Wie steht es mir?","Was kostet es?","Welche Grösse?","Wo ist die Kabine?"],""],
+["w5-11","w5","mit Karte bezahlen:","pagar con tarjeta","Nicht targeta (Fehler im Material L6)."],
+["w5-12","w5","Spanisch mit Artikel: der Schal","la bufanda",""],
+["w5-13","w5","un vestido ... (rosa)",["rosa","roso","rosas","rosos"],"rosa ändert sich nur im Plural."],
+["w5-14","w5","Spanisch mit Artikel: die Sonnenbrille","las gafas de sol",""],
+["w6-01","w6","montags (jeden Montag):",["los lunes","el lunes","en lunes","lunes"],"los lunes = immer montags."],
+["w6-02","w6","Mittwoch","miércoles|el miércoles","Mit Akzent."],
+["w6-03","w6","Was ist am seltensten?",["casi nunca","pocas veces","a veces","a menudo"],"nunca, casi nunca, pocas veces, a veces, a menudo, casi siempre, siempre."],
+["w6-04","w6","Was ist häufiger?",["a menudo","a veces","pocas veces","casi nunca"],""],
+["w6-05","w6","Übersetze: Ich esse nie Fleisch.","nunca como carne|no como nunca carne|no como carne nunca","Nach dem Verb braucht nunca ein no davor."],
+["w6-06","w6","frühstücken","desayunar",""],
+["w6-07","w6","zu Abend essen","cenar",""],
+["w6-08","w6","einmal pro Woche:",["una vez a la semana","una vez de la semana","un vez a la semana","una veces a la semana"],""],
+["w6-09","w6","am Abend:","por la noche",""],
+["w6-10","w6","mit dem Hund rausgehen:",["pasear al perro","caminar el perro","salir el perro","ir con perro"],""],
+["w6-11","w6","zuerst","primero",""],
+["w6-12","w6","Samstag","sábado|el sábado","Mit Akzent."],
+["w6-13","w6","nunca, siempre, a veces: was liegt in der Mitte?",["a veces","nunca","siempre","casi siempre"],""],
+["w7-01","w7","Schreibe die Uhrzeit aus: 13:20","es la una y veinte","Nur die Eins mit es la."],
+["w7-02","w7","Schreibe die Uhrzeit aus: 22:45","son las once menos cuarto","Ab halb: menos und die nächste Stunde."],
+["w7-03","w7","Schreibe die Uhrzeit aus: 12:30","son las doce y media",""],
+["w7-04","w7","Schreibe die Uhrzeit aus: 7:15","son las siete y cuarto",""],
+["w7-05","w7","Schreibe die Uhrzeit aus: 9:40","son las diez menos veinte","Ab halb: menos."],
+["w7-06","w7","1:00 Uhr:",["Es la una.","Son la una.","Es las una.","Son las uno."],"Nur die Eins mit es."],
+["w7-07","w7","um 1 Uhr:",["a la una","a las una","en la una","a uno"],""],
+["w7-08","w7","Schreibe die Uhrzeit aus: 4:55","son las cinco menos cinco",""],
+["w7-09","w7","Um wie viel Uhr beginnt der Film?",["¿A qué hora empieza la película?","¿Qué hora empieza la película?","¿Cuándo hora empieza la película?","¿A cuál hora empieza la película?"],""],
+["w7-10","w7","Schreibe die Uhrzeit aus: 10:10","son las diez y diez",""],
+["w7-11","w7","Schreibe die Uhrzeit aus: 18:30","son las seis y media",""],
+["w8-01","w8","15 ausgeschrieben","quince",""],
+["w8-02","w8","16 ausgeschrieben","dieciséis","Ein Wort, mit Akzent."],
+["w8-03","w8","22 ausgeschrieben","veintidós","Ein Wort, mit Akzent."],
+["w8-04","w8","47 ausgeschrieben","cuarenta y siete","Ab 31 mit y."],
+["w8-05","w8","100 Euro","cien euros","Genau 100: cien."],
+["w8-06","w8","500 ausgeschrieben","quinientos","Nicht cincocientos."],
+["w8-07","w8","700 ausgeschrieben","setecientos","Nicht sietecientos."],
+["w8-08","w8","900 ausgeschrieben","novecientos","Nicht nuevecientos."],
+["w8-09","w8","123 ausgeschrieben","ciento veintitrés","Kein y nach ciento."],
+["w8-10","w8","21 Jahre:",["veintiún años","veintiuno años","veinte y un años","veintiuna años"],"uno wird vor männlichem Nomen zu un."],
+["w8-11","w8","2026 ausgeschrieben","dos mil veintiséis",""],
+["w8-12","w8","200 Personen:",["doscientas personas","doscientos personas","dos cientas personas","doscientes personas"],"Hunderter passen sich an: la persona."],
+["w8-13","w8","365 ausgeschrieben","trescientos sesenta y cinco",""],
+["w8-14","w8","14 ausgeschrieben","catorce",""],
+["w9-01","w9","Ich spiele Gitarre:",["Toco la guitarra.","Juego la guitarra.","Hago la guitarra.","Juego a la guitarra."],"Instrument: tocar."],
+["w9-02","w9","Ich spiele Fussball:",["Juego al fútbol.","Toco el fútbol.","Juego el fútbol.","Hago al fútbol."],"jugar a + el = al."],
+["w9-03","w9","wandern","hacer senderismo",""],
+["w9-04","w9","einkaufen gehen (Kleider)","ir de compras",""],
+["w9-05","w9","sich mit Freunden treffen","quedar con amigos|quedar con los amigos",""],
+["w9-06","w9","fotografieren","sacar fotos|hacer fotos",""],
+["w9-07","w9","Ski fahren","esquiar",""],
+["w9-08","w9","Ich mache Yoga:",["Hago yoga.","Juego yoga.","Toco yoga.","Voy yoga."],"Sport ohne Ball: hacer."],
+["w9-09","w9","ins Kino gehen","ir al cine","a + el = al."],
+["w9-10","w9","schwimmen","nadar",""],
+["w9-11","w9","Velo fahren","montar en bici|ir en bici|montar en bicicleta|ir en bicicleta",""],
+["w9-12","w9","¿Qué te gusta hacer en tu tiempo libre? fragt nach ...",["den Hobbys","dem Beruf","der Familie","dem Wohnort"],""]
+];
+const KEY="spa1-quiz-v1";
+const keys=Object.keys(T);
+const byId={};
+for(const q of Q)byId[q[0]]=q;
+let S={};
+try{S=(JSON.parse(localStorage.getItem(KEY)||"{}").s)||{}}catch(e){S={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({s:S}))}catch(e){}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle=a=>{const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=b[i];b[i]=b[j];b[j]=t}return b};
+const clean=s=>String(s).toLowerCase().replace(/[¿?¡!.,;:«»"()]/g," ").replace(/\s+/g," ").trim();
+const strip=s=>s.normalize("NFD").replace(/\p{M}/gu,"");
+const tail=s=>s.replace(/ (de la (mañana|tarde|noche|madrugada)|del mediodía)$/,"");
+const isMc=q=>Array.isArray(q[3]);
+const solution=q=>isMc(q)?q[3][0]:q[3].split("|")[0];
+const errCount=()=>Q.filter(q=>S[q[0]]&&S[q[0]][2]===0).length;
+const LBL={ok:"Richtig.",falsch:"Falsch.",akzent:"Fast: Akzent oder ñ fehlt.",artikel:"Fast: Artikel fehlt."};
+let st={sel:keys.slice(),n:10,ids:[],i:0,res:[],phase:"q",opts:null,given:"",kind:"",msg:""};
+let t0=0;
+
+function judge(q,given){
+  if(isMc(q))return given===q[3][0]?"ok":"falsch";
+  const acc=q[3].split("|").map(clean);
+  const g=[clean(given)];g.push(tail(g[0]));
+  if(g.some(x=>acc.includes(x)))return "ok";
+  const accB=acc.map(strip);
+  if(g.some(x=>accB.includes(strip(x))))return "akzent";
+  if(acc.some(a=>{const m=a.match(/^(el|la|los|las) (.+)$/);return m&&g.includes(m[2])}))return "artikel";
+  return "falsch";
+}
+function newRound(ids,msg){
+  st.ids=ids;st.i=0;st.res=[];st.opts=null;st.given="";st.kind="";
+  st.phase=ids.length?"q":"empty";st.msg=msg||"";
+  render();
+  const inp=$("#in");if(inp)inp.focus({preventScroll:true});
+}
+function startRound(onlyErr){
+  let p=Q.filter(q=>st.sel.includes(q[1]));
+  let msg="Wähle unten mindestens ein Thema.";
+  if(onlyErr){
+    const wrong=q=>S[q[0]]&&S[q[0]][2]===0;
+    p=p.filter(wrong);
+    if(!p.length)p=Q.filter(wrong);
+    msg="Keine offenen Fehler. Starte eine neue Runde.";
+  }
+  p=shuffle(p);
+  newRound((st.n?p.slice(0,st.n):p).map(q=>q[0]),msg);
+}
+function answer(given){
+  if(st.phase!=="q")return;
+  const q=byId[st.ids[st.i]];
+  const kind=judge(q,given),ok=kind==="ok";
+  const s=S[q[0]]||[0,0,0];s[ok?0:1]++;s[2]=ok?1:0;S[q[0]]=s;save();
+  st.res.push({id:q[0],ok,given});st.phase="fb";st.given=given;st.kind=kind;t0=Date.now();
+  render();renderStand();
+  const n=$("#next");if(n)n.focus({preventScroll:true});
+}
+function next(){
+  if(st.phase!=="fb"||Date.now()-t0<200)return;
+  st.i++;st.opts=null;st.given="";st.kind="";
+  st.phase=st.i>=st.ids.length?"end":"q";
+  render();
+  const inp=$("#in");if(inp)inp.focus({preventScroll:true});
+}
+function rail(){
+  return `<div class="rail" aria-hidden="true">${st.ids.map((id,k)=>`<i class="${k<st.res.length?(st.res[k].ok?"ok":"no"):(k===st.i?"cur":"")}"></i>`).join("")}</div>`;
+}
+function render(){
+  const c=$("#card");
+  if(st.phase==="empty"){
+    c.innerHTML=`<p class="q">${esc(st.msg)}</p><div class="row"><button class="btn main" data-act="start">Neue Runde mit allen Themen</button></div>`;
+    return;
+  }
+  if(st.phase==="end"){
+    const n=st.res.length,ok=st.res.filter(r=>r.ok).length,pct=n?ok/n:0;
+    const wrong=st.res.filter(r=>!r.ok);
+    const verdict=pct>=.9?"Sehr gut, das sitzt.":pct>=.7?"Gut. Die Fehler gleich nochmals.":pct>=.5?"Halb gut. Regel nachlesen, dann die Fehler wiederholen.":"Erst die Zusammenfassung lesen, dann nochmals.";
+    c.innerHTML=`<div class="end"><div class="stamp"><b>${ok}</b><span>von ${n}</span></div><div><h2>${verdict}</h2><p class="hint">${Math.round(pct*100)} % richtig. ${wrong.length?"Unten deine Fehler mit der Lösung.":"Keine Fehler in dieser Runde."}</p></div></div>${rail()}`+
+      (wrong.length?`<ul class="errs">${wrong.map(r=>{const q=byId[r.id];return `<li><span>${esc(q[2])}</span><span class="ans">Deine Antwort: ${esc(r.given||"leer")}</span><span>Richtig: <b>${esc(solution(q))}</b></span></li>`}).join("")}</ul>`:"")+
+      `<div class="row">${wrong.length?`<button class="btn main" data-act="redo">Diese Fehler wiederholen</button>`:""}<button class="btn${wrong.length?"":" main"}" data-act="start">Neue Runde</button></div>`;
+    return;
+  }
+  const q=byId[st.ids[st.i]],mc=isMc(q),fb=st.phase==="fb",t=T[q[1]];
+  if(mc&&!st.opts)st.opts=shuffle(q[3]);
+  let body;
+  if(mc){
+    body=`<div class="opts">${st.opts.map((o,k)=>{let cls="";if(fb){if(o===q[3][0])cls=" right";else if(o===st.given)cls=" wrong"}return `<button class="opt${cls}" data-k="${k}"${fb?" disabled":""}><b>${"ABCD"[k]}</b><span>${esc(o)}</span></button>`}).join("")}</div>`;
+  }else{
+    body=`<form class="typed" id="f"><input id="in" name="a" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Antwort auf Spanisch" aria-label="Antwort" value="${esc(st.given)}"${fb?" disabled":""}><div class="keys">${"áéíóúñü¿¡".split("").map(ch=>`<button type="button" class="key" data-c="${ch}"${fb?" disabled":""}>${ch}</button>`).join("")}</div>${fb?"":`<div class="row"><button class="btn main" type="submit">Prüfen</button><span class="hint">oder Enter</span></div>`}</form>`;
+  }
+  const fbHtml=fb?`<div class="fb ${st.kind==="ok"?"ok":"no"}" role="status"><strong>${LBL[st.kind]}</strong>${st.kind!=="ok"?` Richtig: <b>${esc(solution(q))}</b>`:""}${q[4]?`<p>${esc(q[4])}</p>`:""}<small>Nachlesen: 01_wissen/${esc(t[1])}</small></div><div class="row"><button class="btn main" id="next" data-act="next">${st.i+1<st.ids.length?"Weiter":"Auswertung"}</button><span class="hint">oder Enter</span></div>`:"";
+  c.innerHTML=`<div class="meta"><span class="tag">${esc(t[0])}</span><span class="count">Frage ${st.i+1} von ${st.ids.length}</span></div>${rail()}<p class="q">${esc(q[2])}</p>${body}${fbHtml}`;
+}
+function renderSetup(){
+  const chip=k=>`<button class="chip" data-t="${k}" aria-pressed="${st.sel.includes(k)}">${esc(T[k][0])}<small>${Q.filter(q=>q[1]===k).length}</small></button>`;
+  $("#chips").innerHTML=`<p class="grp">Grammatik</p><div class="chips">${keys.filter(k=>k[0]==="g").map(chip).join("")}</div><p class="grp">Wortschatz</p><div class="chips">${keys.filter(k=>k[0]==="w").map(chip).join("")}</div>`;
+  for(const b of document.querySelectorAll("#seg button"))b.setAttribute("aria-pressed",String(+b.dataset.n===st.n));
+  $("#errs").textContent=`Nur meine Fehler (${errCount()})`;
+}
+function renderStand(){
+  $("#rows").innerHTML=keys.map(k=>{
+    const qs=Q.filter(q=>q[1]===k),x=qs.filter(q=>S[q[0]]&&S[q[0]][2]===1).length;
+    return `<div class="st"><span>${esc(T[k][0])}</span><div class="bar"><i style="width:${Math.round(x/qs.length*100)}%"></i></div><span class="num">${x}/${qs.length}</span></div>`;
+  }).join("");
+  $("#errs").textContent=`Nur meine Fehler (${errCount()})`;
+}
+function renderDue(){
+  const d=new Date(),today=new Date(d.getFullYear(),d.getMonth(),d.getDate());
+  const n=Math.round((new Date(2026,11,17)-today)/864e5);
+  $("#due").textContent=n>1?`Prüfung am Do 17.12. um 17:30, noch ${n} Tage`:n===1?"Prüfung morgen um 17:30":n===0?"Prüfung heute um 17:30. Mucha suerte!":"Prüfung vom 17.12. vorbei";
+}
+const toCard=()=>{const c=$("#card"),top=c.getBoundingClientRect().top;if(top<0||top>innerHeight*.6)c.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})};
+
+$("#card").addEventListener("click",e=>{
+  const o=e.target.closest(".opt");
+  if(o){if(st.phase==="q")answer(st.opts[+o.dataset.k]);return}
+  const k=e.target.closest(".key");
+  if(k){const inp=$("#in");if(inp&&!inp.disabled){const a=inp.selectionStart??inp.value.length,b=inp.selectionEnd??a;inp.value=inp.value.slice(0,a)+k.dataset.c+inp.value.slice(b);inp.focus();inp.setSelectionRange(a+1,a+1)}return}
+  const act=e.target.closest("[data-act]");
+  if(!act)return;
+  const a=act.dataset.act;
+  if(a==="next")next();
+  else if(a==="start"){if(!st.sel.length)st.sel=keys.slice();renderSetup();startRound(false)}
+  else if(a==="redo")newRound(shuffle(st.res.filter(r=>!r.ok).map(r=>r.id)));
+});
+$("#card").addEventListener("submit",e=>{
+  e.preventDefault();
+  const inp=$("#in");
+  if(inp&&inp.value.trim())answer(inp.value);else if(inp)inp.focus();
+});
+document.addEventListener("keydown",e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  const tag=e.target.tagName||"";
+  if(st.phase==="fb"&&e.key==="Enter"&&tag!=="BUTTON"){e.preventDefault();next();return}
+  if(st.phase==="q"&&tag!=="INPUT"&&e.key.length===1){
+    const q=byId[st.ids[st.i]];
+    if(q&&isMc(q)){
+      let i="1234".indexOf(e.key);if(i<0)i="abcd".indexOf(e.key.toLowerCase());
+      if(i>=0){e.preventDefault();answer(st.opts[i])}
+    }
+  }
+});
+$("#setup").addEventListener("click",e=>{
+  const c=e.target.closest(".chip");
+  if(c){const k=c.dataset.t;st.sel=st.sel.includes(k)?st.sel.filter(x=>x!==k):[...st.sel,k];c.setAttribute("aria-pressed",String(st.sel.includes(k)));return}
+  const q=e.target.closest("[data-q]");
+  if(q){const v=q.dataset.q;st.sel=v==="all"?keys.slice():v==="none"?[]:keys.filter(k=>k[0]===v);renderSetup();return}
+  const s=e.target.closest("#seg button");
+  if(s){st.n=+s.dataset.n;renderSetup();return}
+  if(e.target.closest("#start")){startRound(false);toCard()}
+  else if(e.target.closest("#errs")){startRound(true);toCard()}
+});
+let armed=0;
+$("#reset").addEventListener("click",e=>{
+  const b=e.currentTarget;
+  if(!armed){armed=setTimeout(()=>{armed=0;b.textContent="Stand zurücksetzen"},4000);b.textContent="Wirklich alles löschen?";return}
+  clearTimeout(armed);armed=0;S={};save();b.textContent="Stand zurücksetzen";renderStand();
+});
+
+function start(data){
+  if(data&&Array.isArray(data.ids)&&data.ids.length&&data.ids.every(id=>byId[id])&&typeof data.i==="number")Object.assign(st,data);
+  else{st.ids=shuffle(Q).slice(0,10).map(q=>q[0]);st.i=0;st.res=[];st.phase="q";st.opts=null}
+  renderDue();renderSetup();renderStand();render();
+}
+window.claude?.hot?.snapshot?.(()=>st);
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
