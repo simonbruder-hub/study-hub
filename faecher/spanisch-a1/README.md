@@ -46,6 +46,8 @@ sind erledigt, offen ist nur noch die Prüfung.
 
 ## Üben
 
+- [luecken.html](luecken.html): 42 Lückentexte zu allen Themen der Lektionen 1 bis 11 im Stil der Prüfung. Regeln
+  ein- und ausblenden, Wortkasten, «Meine Fehler» und Probeprüfung mit Note (im Browser öffnen, keine Tokens).
 - [quiz.html](quiz.html): Quiz zu allen Themen, wertet sofort aus und merkt sich deine Fehler (im Browser öffnen,
   braucht kein Internet und keine Tokens). Runde wählen, «Nur meine Fehler» wiederholt gezielt die Schwachstellen.
 - [02_uebungen/2026-12-10_L11_vokalwechsel.html](02_uebungen/2026-12-10_L11_vokalwechsel.html): Verben mit
@@ -63,12 +65,12 @@ Spanisch hören (Audios des Buchs, Kapitel 1 bis 6).
 | Tag | Grammatik | Wortschatz | Dazu |
 |---|---|---|---|
 | Do 10.12. | Lektion 11: Vokalwechsel, reflexive Verben | Alltag, Uhrzeit | Repaso der Unidades 1 bis 6 (Moodle) |
-| Fr 11.12. | Präsens regelmässig; ser, estar, tener, hay | Persönliche Angaben, Berufe, Zahlen | Quiz zu diesen Themen |
+| Fr 11.12. | Präsens regelmässig; ser, estar, tener, hay | Persönliche Angaben, Berufe, Zahlen | Quiz und Lückentexte zu diesen Themen |
 | Sa 12.12. | Fragewörter, muy und mucho, Demonstrativa | Wetter, Kleidung, Farben | Más ejercicios U1 bis U4 (Buch S. 141 ff.) |
 | So 13.12. | Possessiva, gustar, por, para, porque | Familie, Freizeit | Más ejercicios U5 und U6 |
-| Mo 14.12. | Probeprüfung 1 mit Timer (60 Minuten) | | Fehler ins Protokoll |
+| Mo 14.12. | Probeprüfung 1 in luecken.html (40 Minuten) | | Fehler ins Protokoll |
 | Di 15.12. | Schwachstellen aus dem Protokoll | alles gemischt | Hörverstehen mit Audios |
-| Mi 16.12. | Probeprüfung 2, kurz | Lücken schliessen | SEB testen, Laptop laden, früh schlafen |
+| Mi 16.12. | Probeprüfung 2 in luecken.html | Lücken schliessen | SEB testen, Laptop laden, früh schlafen |
 | Do 17.12. | nichts Neues | 15 Minuten Quiz | 17:10 vor Ort, SEB offen |
 
 ## Mit Claude lernen

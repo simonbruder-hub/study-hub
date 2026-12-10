@@ -50,4 +50,6 @@ Nach 10 bis 15 Fragen einen neuen Chat vorschlagen: lange Chats kosten bei jeder
 - Deutsch erklären, Beispiele auf Spanisch, kurz. Kein scharfes S, keine Gedankenstriche.
 - Neue Übungen nach `02_uebungen/<datum>_<thema>.md`, die Lösung mit demselben Namen nach `03_loesungen/`.
 - Neue Fragen für das Quiz im Fragenkatalog von `quiz.html` ergänzen (Format steht dort oben).
+- Neue Lückentexte im Katalog `E` von `luecken.html` ergänzen (Format steht dort), nur eigene Texte. Für Lückentexte
+  und Probeprüfungen zuerst auf `luecken.html` verweisen: kostet keine Tokens.
 - Das Repo ist öffentlich: keine persönlichen Daten, keine Originale der Dozentin.
