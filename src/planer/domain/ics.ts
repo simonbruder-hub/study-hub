@@ -76,6 +76,11 @@ export function firstOccurrence(termStartUnix: number, weekday: number): Date {
   return new Date(base.getTime() + delta * 86400000);
 }
 
+/** Manche Modulnamen enthalten schon «(MSP)»; im Titel soll es nur einmal stehen. */
+function withoutMsp(name: string): string {
+  return name.replace(/\s*\(MSP\)/gi, "").trim() || name;
+}
+
 export interface IcsInput {
   planName: string;
   term: Term;
@@ -129,13 +134,16 @@ export function buildIcs(input: IcsInput): IcsResult {
         s.weekday,
         s.start,
         s.end,
-        `${o.module.short}: ${o.module.name}`,
+        // MSP direkt im Titel, damit man es im Kalender ohne Aufklappen sieht
+        `${o.module.short}${o.module.msp ? " (MSP)" : ""}: ${o.module.msp ? withoutMsp(o.module.name) : o.module.name}`,
         s.rooms.join(", "),
         [
           `Klasse ${o.className}`,
           `${DAYS_SHORT[s.weekday]} ${fmtRange(s.start, s.end)}`,
           s.lecturers.length ? `Dozierende: ${s.lecturers.map((l) => l.name).join(", ")}` : "",
-          o.module.ects != null ? `${o.module.ects} ECTS${o.module.msp ? " · MSP" : ""}` : "",
+          [o.module.ects != null ? `${o.module.ects} ECTS` : "", o.module.msp ? "mit Modulschlussprüfung (MSP)" : ""]
+            .filter(Boolean)
+            .join(" · "),
         ]
           .filter(Boolean)
           .join("\n"),

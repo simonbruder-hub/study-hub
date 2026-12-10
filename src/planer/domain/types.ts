@@ -75,6 +75,10 @@ export interface Dataset {
   offerings: Offering[];
   byKey: Map<string, Offering>;
   byModule: Map<string, Offering[]>;
+  /** Alle Module des Katalogs nach Kürzel, auch solche ohne Termine */
+  modules: Map<string, Module>;
+  /** Module ohne Termine in dieser Revision (Projekte, Thesis usw.), nach Kürzel sortiert */
+  unscheduled: Module[];
   courses: string[];
   source: DataSource;
 }
@@ -94,6 +98,8 @@ export interface Plan {
   /** Revision, gegen die der Plan zuletzt geprüft wurde. */
   revision: string;
   items: string[]; // Offering-Keys
+  /** Module ohne Termine (Kürzel), z.B. Projekte: zählen bei ECTS und MSP, stehen nicht im Kalender */
+  extras: string[];
   events: PersonalEvent[];
   updatedAt: number;
 }

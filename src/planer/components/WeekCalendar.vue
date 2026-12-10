@@ -64,7 +64,8 @@ function label(e: CalItem): string {
   const o = e.offering!;
   const rooms = e.session?.rooms.join(", ");
   const conflict = conflictIds.value.has(e.id) ? ", Überschneidung" : "";
-  return `${o.module.short} ${o.module.name}, Klasse ${o.className}, ${when}${rooms ? `, Raum ${rooms}` : ""}${conflict}`;
+  const msp = o.module.msp ? ", mit Modulschlussprüfung" : "";
+  return `${o.module.short} ${o.module.name}, Klasse ${o.className}, ${when}${rooms ? `, Raum ${rooms}` : ""}${msp}${conflict}`;
 }
 
 function onItem(e: CalItem) {
@@ -133,6 +134,7 @@ const totalHeight = computed(() => (range.value.end - range.value.start) * HOUR_
             <span class="ev-title">
               <span class="ev-short">{{ p.item.offering.module.short }}</span>
               <span class="ev-class">{{ p.item.offering.className }}</span>
+              <span v-if="p.item.offering.module.msp" class="ev-msp" title="Modulschlussprüfung">MSP</span>
               <span v-if="conflictIds.has(p.item.id)" class="ev-alert" aria-hidden="true">!</span>
             </span>
             <span class="ev-meta tabular">{{ fmtRange(p.item.start, p.item.end) }}</span>
@@ -307,6 +309,17 @@ const totalHeight = computed(() => (range.value.end - range.value.start) * HOUR_
   font-size: var(--fs-xs);
   white-space: nowrap;
 }
+/* Modulschlussprüfung: kleines Zeichen in der Schriftfarbe des Termins, wird nie gekürzt */
+.ev-msp {
+  flex: none;
+  padding: 0 3px;
+  border: var(--rule-w) solid currentColor;
+  border-radius: var(--radius-mark);
+  font-size: 10px;
+  font-weight: var(--fw-medium);
+  line-height: 13px;
+  letter-spacing: 0.02em;
+}
 /* Konflikt zusätzlich ohne Farbe erkennbar */
 .ev-alert {
   flex: none;
@@ -340,16 +353,27 @@ const totalHeight = computed(() => (range.value.end - range.value.start) * HOUR_
   .ev-room {
     display: none;
   }
+  /* Ohne Platz rückt MSP unter das Kürzel, statt es abzuschneiden */
+  .ev-title {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
 }
-/* Sehr schmal (Handy, parallele Termine): nur das Kürzel */
+/* Sehr schmal (Handy, parallele Termine): nur Kürzel und MSP */
 @container ev (max-width: 56px) {
   .ev-alert,
   .ev-meta {
     display: none;
   }
   .ev-short {
+    flex-basis: 100%; /* MSP immer auf der zweiten Zeile, bei allen Terminen gleich */
     font-size: 11px;
     text-overflow: clip;
+  }
+  .ev-msp {
+    padding: 0 2px;
+    font-size: 9px;
+    line-height: 11px;
   }
 }
 .ev-preview-tag {

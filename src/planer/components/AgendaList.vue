@@ -43,7 +43,10 @@ function open(e: Entry) {
                 <span class="meta">Eigener Termin</span>
               </template>
             </span>
-            <span v-if="conflictIds.has(e.id)" class="tag signal">Konflikt</span>
+            <span v-if="e.offering?.module.msp || conflictIds.has(e.id)" class="tags">
+              <span v-if="e.offering?.module.msp" class="tag" title="Modulschlussprüfung">MSP</span>
+              <span v-if="conflictIds.has(e.id)" class="tag signal">Konflikt</span>
+            </span>
             <Arrow class="go" />
           </button>
         </li>
@@ -117,6 +120,12 @@ function open(e: Entry) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--s-1);
 }
 .go {
   margin-right: var(--s-2);

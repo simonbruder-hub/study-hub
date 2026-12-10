@@ -89,7 +89,9 @@ function doImport() {
           </div>
           <p v-if="copyFailed" class="error" role="alert">Kopieren nicht erlaubt. Der Link ist markiert: Strg+C drücken.</p>
           <p class="hint">
-            Enthält «{{ currentPlan?.name }}» mit {{ plural(currentPlan?.items.length ?? 0, "Klasse", "Klassen") }} und
+            Enthält «{{ currentPlan?.name }}» mit {{ plural(currentPlan?.items.length ?? 0, "Klasse", "Klassen")
+            }}<template v-if="currentPlan?.extras.length">, {{ plural(currentPlan.extras.length, "Modul ohne Termine", "Modulen ohne Termine") }}</template>
+            und
             {{ plural(currentPlan?.events.length ?? 0, "eigenem Termin", "eigenen Terminen") }}. Nichts davon wird auf einem Server
             gespeichert.
           </p>

@@ -8,21 +8,44 @@ import {
   missingItems,
   offeringLabel,
   openEventDraft,
+  plannedExtras,
   plannedOfferings,
   readOnly,
   removeKey,
   stats,
   swapClass,
+  toggleExtra,
 } from "../state/app";
 import { prefs } from "../state/prefs";
 import { DAYS_SHORT, durationHours, fmtRange, plural, termLongLabel } from "../domain/time";
-import type { Offering } from "../domain/types";
+import type { Module, Offering } from "../domain/types";
 import WeekCalendar from "./WeekCalendar.vue";
 import AgendaList from "./AgendaList.vue";
 import Arrow from "./Arrow.vue";
 
-const blockOfferings = computed(() => plannedOfferings.value.filter((o) => o.isBlock || o.hasBlockPart));
-const isEmpty = computed(() => plannedOfferings.value.length === 0 && (currentPlan.value?.events.length ?? 0) === 0);
+/* Alle Module des Plans mit ECTS und MSP: Klassen (auch Blockwochen) und Module ohne Termine */
+interface PlanRow {
+  id: string;
+  module: Module;
+  where: string;
+  offeringKey?: string;
+}
+const planRows = computed<PlanRow[]>(() => {
+  const rows: PlanRow[] = plannedOfferings.value.map((o) => ({
+    id: o.key,
+    module: o.module,
+    where: `Klasse ${o.className}${o.isBlock ? ", Blockwoche" : o.hasBlockPart ? ", mit Blockwoche" : ""}`,
+    offeringKey: o.key,
+  }));
+  for (const m of plannedExtras.value) rows.push({ id: `extra:${m.short}`, module: m, where: "Ohne Termine" });
+  return rows.sort((a, b) => a.module.short.localeCompare(b.module.short, "de"));
+});
+const mspShorts = computed(() => [...new Set(planRows.value.filter((r) => r.module.msp).map((r) => r.module.short))]);
+
+const isEmpty = computed(
+  () =>
+    plannedOfferings.value.length === 0 && plannedExtras.value.length === 0 && (currentPlan.value?.events.length ?? 0) === 0,
+);
 
 const missing = computed(() =>
   missingItems.value.map((key) => {
@@ -92,7 +115,9 @@ function goToModules() {
         <button type="button" :aria-pressed="prefs.view === 'week'" @click="prefs.view = 'week'">Woche</button>
         <button type="button" :aria-pressed="prefs.view === 'list'" @click="prefs.view = 'list'">Liste</button>
       </div>
-      <span v-if="stats.mspCount" class="tag" title="Module mit Modulschlussprüfung">{{ stats.mspCount }} × MSP</span>
+      <span v-if="stats.mspCount" class="tag" :title="`Mit Modulschlussprüfung: ${mspShorts.join(', ')}`">
+        {{ stats.mspCount }} × MSP
+      </span>
       <span v-if="conflicts.length" class="tag signal" :title="conflictText">
         {{ plural(conflicts.length, "Überschneidung", "Überschneidungen") }}
       </span>
@@ -158,19 +183,38 @@ function goToModules() {
       </div>
     </div>
 
-    <section v-if="blockOfferings.length" class="blocks" aria-labelledby="blocks-title">
+    <section v-if="planRows.length" class="blocks" aria-labelledby="modules-title">
       <div class="blocks-meta">
-        <h2 id="blocks-title" class="kicker">Blockwochen</h2>
-        <p class="meta">Ohne festen Wochentermin, darum nicht im Wochenplan.</p>
+        <h2 id="modules-title" class="kicker">Module im Plan</h2>
+        <p class="meta">Blockwochen und Module ohne Termine stehen nicht im Wochenplan, zählen aber bei ECTS und MSP.</p>
       </div>
       <ul class="block-list">
-        <li v-for="o in blockOfferings" :key="o.key">
-          <button type="button" class="block-row" @click="app.ui.selectedKey = o.key">
-            <span class="b-short">{{ o.module.short }}</span>
-            <span class="b-name">{{ o.module.name }}</span>
-            <span class="b-meta">{{ o.className }}<template v-if="o.module.ects"> · {{ o.module.ects }} ECTS</template></span>
-            <Arrow />
+        <li v-for="r in planRows" :key="r.id">
+          <button v-if="r.offeringKey" type="button" class="block-row" @click="app.ui.selectedKey = r.offeringKey">
+            <span class="b-short">{{ r.module.short }}</span>
+            <span class="b-name">{{ r.module.name }}</span>
+            <span class="b-meta">{{ r.where }}<template v-if="r.module.ects"> · {{ r.module.ects }} ECTS</template></span>
+            <span class="b-msp"><span v-if="r.module.msp" class="tag" title="Modulschlussprüfung">MSP</span></span>
+            <span class="b-end"><Arrow /></span>
           </button>
+          <div v-else class="block-row extra">
+            <span class="b-short">{{ r.module.short }}</span>
+            <span class="b-name">{{ r.module.name }}</span>
+            <span class="b-meta">{{ r.where }}<template v-if="r.module.ects"> · {{ r.module.ects }} ECTS</template></span>
+            <span class="b-msp"><span v-if="r.module.msp" class="tag" title="Modulschlussprüfung">MSP</span></span>
+            <span class="b-end">
+              <button
+                v-if="!readOnly"
+                type="button"
+                class="b-remove no-print"
+                :aria-label="`${r.module.short} aus Plan entfernen`"
+                title="Aus Plan entfernen"
+                @click="toggleExtra(r.module.short)"
+              >
+                <span class="glyph" aria-hidden="true">×</span>
+              </button>
+            </span>
+          </div>
         </li>
       </ul>
     </section>
@@ -383,9 +427,10 @@ function goToModules() {
   align-content: start;
   gap: var(--s-1);
 }
+/* Feste Breiten rechts, damit die MSP-Zeichen aller Zeilen untereinander stehen */
 .block-row {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(3.5rem, auto) minmax(0, 1fr) auto 2.75rem 2rem;
   align-items: baseline;
   column-gap: var(--s-3);
   width: 100%;
@@ -400,10 +445,42 @@ function goToModules() {
 .block-list li:first-child .block-row {
   padding-top: 0;
 }
-.block-row:hover .b-name {
+button.block-row:hover .b-name {
   text-decoration: underline;
   text-underline-offset: 0.22em;
   text-decoration-thickness: 1px;
+}
+.block-row.extra {
+  align-items: center;
+  cursor: default;
+}
+.b-msp {
+  display: flex;
+  justify-content: flex-start;
+}
+.b-end {
+  display: flex;
+  justify-content: flex-end;
+  align-self: center;
+}
+.b-remove {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: var(--tap);
+  margin: calc(-1 * var(--s-2)) 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink-3);
+  cursor: pointer;
+}
+.b-remove:hover {
+  color: var(--ink);
+}
+.b-remove .glyph {
+  font-size: 1.25rem;
+  line-height: 1;
 }
 .b-short {
   font-weight: var(--fw-strong);
@@ -460,7 +537,7 @@ function goToModules() {
     padding: var(--s-4);
   }
   .block-row {
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: minmax(3rem, auto) minmax(0, 1fr) 2.75rem 2rem;
   }
   .block-row .b-meta {
     display: none;

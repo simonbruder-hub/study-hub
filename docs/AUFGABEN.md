@@ -93,6 +93,11 @@ Als Nächstes die Punkte unter «Offen».
   ersetzt «Repo und Website öffentlich» vom 28.10.2026. Der Workflow «GitHub Pages» bleibt unter Actions abgeschaltet:
   Bei privaten Repos zählt jeder Lauf als Actions-Minuten, und GitHub Pages gibt es für private Repos erst mit GitHub
   Pro (die Seite wäre auch dann öffentlich).
+- 09.12.2026 (Aufgabe 15): Im Semesterplaner trägt jedes Modul mit Modulschlussprüfung das Zeichen «MSP»: auf dem
+  Termin im Wochenplan, in der Listenansicht, unter «Module im Plan» und im Titel der Termine im Kalender-Export.
+- 09.12.2026 (Aufgabe 15): Module ohne Termine im gewählten Semester (Projekte, Thesis, alle Module des
+  Studiengangs aus dem Katalog) lassen sich in den Plan nehmen. Sie zählen bei ECTS, Modulen und MSP, stehen aber
+  nicht im Kalender; feste Projektzeiten sind ein «Eigener Termin».
 
 ## Offen
 
@@ -146,6 +151,8 @@ Als Nächstes die Punkte unter «Offen».
 13. **Ablage und Formelbuch verknüpfen:** beim Hochladen die nötigen Formeln wählen (`linked_formula_ids`), auf der
     Knotenseite die passenden Prüfungen zeigen (nur mit Login).
 14. **Semesterplaner einbinden** (erledigt, PR `simonbruder-hub/study-hub#9`; Doku in `docs/SEMESTERPLANER.md`).
+15. **Semesterplaner: MSP sichtbar, Module ohne Termine** (erledigt, PR `simonbruder-hub/study-hub#11`; Doku in
+    `docs/SEMESTERPLANER.md`, Abschnitt Bedienung).
 
 ## Technische Hinweise
 

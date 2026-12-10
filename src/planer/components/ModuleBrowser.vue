@@ -3,12 +3,14 @@ import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue"
 import {
   app,
   conflicts,
+  currentPlan,
   dataset,
   entries,
   plannedKeys,
   plannedModules,
   readOnly,
   stats,
+  toggleExtra,
   toggleOffering,
 } from "../state/app";
 import { prefs } from "../state/prefs";
@@ -16,6 +18,7 @@ import {
   activeFilterCount,
   emptyFilters,
   searchModules,
+  searchUnscheduled,
   semesterLabel,
   type Daypart,
   type Filters,
@@ -53,29 +56,55 @@ watch(dataset, (ds) => {
 
 const completedSet = computed(() => new Set(prefs.completed));
 
+const searchCtx = computed(() => ({
+  planned: plannedKeys.value,
+  plannedModules: plannedModules.value,
+  entries: entries.value,
+  completed: completedSet.value,
+}));
+
 const results = computed(() => {
   const ds = dataset.value;
   if (!ds) return [];
-  return searchModules(ds, filters, {
-    planned: plannedKeys.value,
-    plannedModules: plannedModules.value,
-    entries: entries.value,
-    completed: completedSet.value,
-  });
+  return searchModules(ds, filters, searchCtx.value);
 });
+
+/* Module ohne Termine (Projekte, Thesis): eigene Gruppe über den Klassen. Zugeklappt, ausser bei
+   einer Suche oder wenn sonst nichts passt; ein Klick auf den Kopf übersteuert das bis zur nächsten Suche. */
+const extraResults = computed(() => {
+  const ds = dataset.value;
+  if (!ds) return [];
+  return searchUnscheduled(ds, filters, searchCtx.value);
+});
+const plannedExtraSet = computed(() => new Set(currentPlan.value?.extras ?? []));
+const extrasPref = ref<boolean | null>(null);
+const extrasOpen = computed(() => extrasPref.value ?? (filters.query.trim() !== "" || results.value.length === 0));
+const extrasLimit = ref(PAGE);
+
+watch(
+  () => filters.query,
+  () => {
+    extrasPref.value = null;
+  },
+);
 
 watch(
   () => JSON.stringify(filters),
   () => {
     limit.value = PAGE;
+    extrasLimit.value = PAGE;
   },
 );
 
 const visible = computed(() => results.value.slice(0, limit.value));
 
-/* Bei Sortierung nach Semester: sichtbare Module in Gruppen mit Überschrift */
+/* Bei Sortierung nach Semester: sichtbare Module in Gruppen mit Überschrift.
+   Gibt es die Gruppe «Ohne Termine», bekommt auch die einfache Liste einen Kopf. */
 const groups = computed(() => {
-  if (filters.sort !== "semester") return [{ id: "all", label: "", count: results.value.length, items: visible.value }];
+  if (filters.sort !== "semester") {
+    const label = extraResults.value.length && results.value.length ? "Mit Terminen" : "";
+    return [{ id: "all", label, count: results.value.length, items: visible.value }];
+  }
   const counts = new Map<number, number>();
   for (const r of results.value) counts.set(r.semester, (counts.get(r.semester) ?? 0) + 1);
   const out: Array<{ id: string; label: string; count: number; items: ModuleResult[] }> = [];
@@ -330,6 +359,62 @@ onBeforeUnmount(() => observer?.disconnect());
       </div>
     </div>
 
+    <!-- Module ohne Termine (Projekte, Thesis): zählen bei ECTS und MSP, stehen nicht im Kalender -->
+    <section v-if="extraResults.length" class="group" aria-labelledby="extras-title">
+      <header class="group-head">
+        <h3 id="extras-title" class="group-title">Ohne Termine</h3>
+        <button
+          type="button"
+          class="x-toggle meta tabular"
+          :aria-expanded="extrasOpen"
+          aria-controls="extras-list"
+          @click="extrasPref = !extrasOpen"
+        >
+          {{ plural(extraResults.length, "Modul", "Module") }} <Arrow :dir="extrasOpen ? 'up' : 'down'" />
+        </button>
+      </header>
+      <div v-if="extrasOpen" id="extras-list">
+        <p class="x-note">
+          Projekte, Thesis und Module ohne Stundenplan in diesem Semester. Sie zählen bei ECTS und MSP, stehen aber nicht im
+          Kalender.
+        </p>
+        <ol class="results">
+          <li v-for="m in extraResults.slice(0, extrasLimit)" :key="m.short">
+            <article class="module mod-color" :style="{ '--hue': String(hueFor(m.short)) }">
+              <header class="m-head">
+                <p class="m-code">
+                  <span class="m-short">{{ m.short }}</span>
+                  <span v-if="m.ects" class="m-ects tabular">{{ m.ects }} ECTS</span>
+                  <span v-if="m.msp" class="tag" title="Modulschlussprüfung">MSP</span>
+                </p>
+                <h4 class="m-name">{{ m.name }}</h4>
+              </header>
+              <div class="orow" :class="{ planned: plannedExtraSet.has(m.short) }">
+                <p class="o-main x-main">
+                  <span class="o-class">Extra</span>
+                  <span class="o-time">Keine Termine in diesem Semester</span>
+                </p>
+                <button
+                  v-if="!readOnly"
+                  type="button"
+                  class="add"
+                  :aria-pressed="plannedExtraSet.has(m.short)"
+                  :aria-label="plannedExtraSet.has(m.short) ? `${m.short} aus Plan entfernen` : `${m.short} zum Plan hinzufügen`"
+                  :title="plannedExtraSet.has(m.short) ? 'Aus Plan entfernen' : 'Zum Plan hinzufügen'"
+                  @click="toggleExtra(m.short)"
+                >
+                  <span class="glyph" aria-hidden="true">{{ plannedExtraSet.has(m.short) ? "−" : "+" }}</span>
+                </button>
+              </div>
+            </article>
+          </li>
+        </ol>
+        <button v-if="extraResults.length > extrasLimit" type="button" class="more x-more" @click="extrasLimit = extraResults.length">
+          Alle {{ num(extraResults.length) }} zeigen <Arrow dir="down" />
+        </button>
+      </div>
+    </section>
+
     <section v-for="g in groups" :key="g.id" class="group" :aria-label="g.label || undefined">
       <header v-if="g.label" class="group-head">
         <h3 class="group-title">{{ g.label }}</h3>
@@ -411,7 +496,7 @@ onBeforeUnmount(() => observer?.disconnect());
       </button>
     </div>
 
-    <div v-if="dataset && results.length === 0" class="empty">
+    <div v-if="dataset && results.length === 0 && extraResults.length === 0" class="empty">
       <h3 class="empty-title">Keine passenden Module</h3>
       <p class="meta">
         <template v-if="filters.query">Kein Treffer für «{{ filters.query }}»</template>
@@ -584,6 +669,32 @@ onBeforeUnmount(() => observer?.disconnect());
 .group-title {
   font-size: var(--fs-ui);
   font-weight: var(--fw-strong);
+}
+/* Gruppe «Ohne Termine»: Kopf klappt auf und zu */
+.x-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.x-toggle:hover {
+  color: var(--ink);
+}
+.x-note {
+  margin: 0 var(--gutter) var(--s-2);
+  color: var(--ink-3);
+  font-size: var(--fs-xs);
+}
+.x-main {
+  cursor: default;
+}
+.x-more {
+  width: calc(100% - 2 * var(--gutter));
+  margin: 0 var(--gutter);
 }
 
 /* Filter: Bezeichnung links, Auswahl rechts, Zeilen durch Linien getrennt */

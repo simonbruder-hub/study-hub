@@ -118,7 +118,9 @@ async function create() {
                 <span class="p-text">
                   <b>{{ p.name }}</b>
                   <small>
-                    {{ plural(p.items.length, "Klasse", "Klassen") }} · {{ plural(p.events.length, "Termin", "Termine") }} · geändert
+                    {{ plural(p.items.length, "Klasse", "Klassen")
+                    }}<template v-if="p.extras.length"> · {{ plural(p.extras.length, "Modul ohne Termine", "Module ohne Termine") }}</template>
+                    · {{ plural(p.events.length, "Termin", "Termine") }} · geändert
                     {{ fmtRelative(p.updatedAt) }}
                   </small>
                 </span>
