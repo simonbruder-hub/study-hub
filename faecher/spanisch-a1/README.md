@@ -48,6 +48,8 @@ sind erledigt, offen ist nur noch die Prüfung.
 
 - [quiz.html](quiz.html): Quiz zu allen Themen, wertet sofort aus und merkt sich deine Fehler (im Browser öffnen,
   braucht kein Internet und keine Tokens). Runde wählen, «Nur meine Fehler» wiederholt gezielt die Schwachstellen.
+- [02_uebungen/2026-12-10_L11_vokalwechsel.html](02_uebungen/2026-12-10_L11_vokalwechsel.html): Verben mit
+  Vokalwechsel, die Regeln mit dem Stiefel-Schema bleiben sichtbar, Gruppe für Gruppe prüfen (im Browser öffnen).
 - [02_uebungen/](02_uebungen/): Aufgaben im Prüfungsstil, Lösungen mit demselben Namen in [03_loesungen/](03_loesungen/).
   Lösungen erst nach dem eigenen Versuch öffnen.
 - [03_loesungen/fehlerprotokoll.md](03_loesungen/fehlerprotokoll.md): wiederkehrende Fehler, vor jeder Probeprüfung

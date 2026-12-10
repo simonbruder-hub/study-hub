@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vokalwechsel üben</title>
+<meta name="claude:search" content="Übungsblatt zum Konjugieren spanischer Verben mit Vokalwechsel im Präsens (e zu ie, o zu ue, u zu ue, e zu i) und reflexiver Verben. Die Regeln mit dem Stiefel-Schema bleiben immer sichtbar, daneben füllt man Gruppe für Gruppe die Formen aus und prüft sie sofort. Gelbe Regelspalte, weisses Arbeitsblatt mit Eingabefeldern. Ähnlich wie ein Arbeitsblatt oder ein Konjugationstrainer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a worksheet filled in during class
+   IDEA the classic boot chart of stem-changing verbs pinned beside a Spanish worksheet
+   PICTURE the boot: six person cells, the four that change joined in one red outline, with a switchable example verb
+   COLOUR sun yellow rules column, white sheet, brown black ink, rojo for the boot and errors, green only for right answers
+   TYPE Lexend 700 for headings and verb forms, Lexend 400 for text
+   LAYOUT laptop: sticky rules column left, groups of verb cards right; phone: compact sticky rules strip on top, cards stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141416);--ink:light-dark(#1f1a14,#f4efe4);--sun:light-dark(#ffcd2e,#2b230a);--sunink:light-dark(#1f1a14,#ffe49a);--card:light-dark(#ffffff,#1e1e23);--line:light-dark(#e6dbbd,#3a3a42);--soft:light-dark(#fff6d8,#26262d);--rojo:light-dark(#c8102e,#ff6075);--ok:light-dark(#11793c,#55d18f);--muted:light-dark(#685e52,#bbb2a3)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.page{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr)}
+.rules{position:sticky;top:0;align-self:start;height:100vh;height:100dvh;overflow:auto;background:var(--sun);color:var(--sunink);padding:22px 20px 28px}
+.rules h2{font-size:22px;line-height:1.2;margin:0 0 8px}
+.core{margin:0 0 10px;font-size:15px}
+.short{display:none}
+.pills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0 0 12px}
+.pill{background:var(--card);color:var(--ink);border-radius:10px;padding:6px 10px;font-size:13px;line-height:1.3}
+.pill b{display:block;font-size:16px}
+.fig{background:var(--card);border-radius:12px;padding:6px}
+.fig svg{display:block;width:100%;height:auto}
+.fig text{fill:var(--ink)}
+.fig .lab{fill:var(--muted);font-size:12px}
+.fig .frm{font-size:17px;font-weight:700}
+.fig .chg{fill:var(--rojo)}
+.exs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
+.exs button{min-height:36px;padding:4px 12px;border-radius:999px;border:1.5px solid var(--sunink);background:transparent;color:var(--sunink);font:inherit;font-size:14px;cursor:pointer}
+.exs button[aria-pressed=true]{background:var(--sunink);color:var(--sun)}
+.more h3{font-size:15px;margin:14px 0 6px}
+.more table{width:100%;border-collapse:collapse;font-size:13px;background:var(--card);color:var(--ink);border-radius:10px;overflow:hidden}
+.more th,.more td{padding:5px 8px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+.more tr:last-child td{border-bottom:0}
+.more p{font-size:14px;margin:6px 0}
+.keys{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.key{min-width:42px;min-height:42px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:18px;cursor:pointer}
+.tog{display:none;min-height:36px;padding:4px 12px;border-radius:999px;border:1.5px solid var(--sunink);background:transparent;color:var(--sunink);font:inherit;font-size:14px;cursor:pointer}
+.sheet{padding:clamp(20px,3vw,40px) max(4vw,16px) 48px;max-width:1000px}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px}
+.lead{margin:0;max-width:62ch;color:var(--muted)}
+.grp{margin-top:30px;padding-top:22px;border-top:1px solid var(--line)}
+.grp h2{font-size:24px;line-height:1.2;margin:0 0 4px}
+.rule{margin:0 0 14px;color:var(--muted)}
+.verbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.verb{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card)}
+.verb h3{margin:0 0 8px;font-size:19px;display:flex;flex-wrap:wrap;gap:0 8px;align-items:baseline}
+.verb h3 small{font-weight:400;font-size:13px;color:var(--muted)}
+.row{display:grid;grid-template-columns:5.6em minmax(0,1fr);align-items:center;gap:2px 8px;padding:3px 0}
+.row span{font-size:14px;color:var(--muted)}
+.row.st span{color:var(--rojo);font-weight:600}
+.row .sol{grid-column:2}
+input{font:inherit;font-size:16px;padding:7px 10px;border-radius:9px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%;min-height:42px}
+input:focus{outline:none;border-color:var(--ink)}
+input.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--bg))}
+input.no{border-color:var(--rojo);background:color-mix(in srgb,var(--rojo) 8%,var(--bg))}
+input.shown{border-style:dashed;color:var(--muted)}
+.sol{font-style:normal;font-size:13px;color:var(--rojo)}
+.sol:empty{display:none}
+.sol.info{color:var(--muted)}
+.sol b{color:var(--rojo)}
+button:focus-visible{outline:3px solid var(--rojo);outline-offset:2px}
+.act{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.btn{min-height:44px;padding:8px 16px;border-radius:12px;border:2px solid var(--ink);background:transparent;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.btn.main{background:var(--rojo);border-color:var(--rojo);color:#fff}
+.res{font-weight:600}
+.res.all{color:var(--ok)}
+.lk{padding-left:1.4em;margin:0;display:grid;gap:10px}
+.lk li{line-height:2.6}
+.lk .sol{display:block;line-height:1.4}
+.inl{width:12em;display:inline-block;min-height:38px;padding:4px 8px;margin:0 4px;vertical-align:middle}
+.inf{color:var(--muted);font-size:14px}
+.note{font-size:13px;color:var(--muted);margin-top:32px}
+@media(pointer:coarse){.keys{display:none}}
+@media(max-width:899px){
+.page{grid-template-columns:minmax(0,1fr)}
+.rules{height:auto;max-height:80vh;z-index:5;padding:10px 16px 12px;box-shadow:0 3px 8px color-mix(in srgb,var(--ink) 22%,transparent)}
+.rules h2,.long,.more,.fig,.exs{display:none}
+.short{display:inline}
+.rules.open .more,.rules.open .fig{display:block}
+.rules.open .exs{display:flex}
+.pills{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:8px}
+.pill{padding:5px 7px;font-size:12px}
+.pill b{font-size:14px}
+.tog{display:inline-flex;align-items:center}
+.keys{margin-top:8px}
+.key{min-width:38px;min-height:38px}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <aside class="rules" id="rules" aria-label="Regeln">
+    <h2>Die Regel</h2>
+    <p class="core"><span class="long">Der Stammvokal wechselt nur, wenn er betont ist: bei <b>yo, tú, él</b> und <b>ellos</b> (der Stiefel). <b>nosotros</b> und <b>vosotros</b> bleiben wie im Infinitiv. Die Endungen sind normal.</span><span class="short">Wechsel nur bei yo, tú, él, ellos. nosotros und vosotros bleiben.</span></p>
+    <div class="pills">
+      <div class="pill"><b>e → ie</b>quiero</div>
+      <div class="pill"><b>o → ue</b>puedo</div>
+      <div class="pill"><b>u → ue</b>nur jugar</div>
+      <div class="pill"><b>e → i</b>nur -ir</div>
+    </div>
+    <div class="fig" id="fig"></div>
+    <div class="exs" id="exs"><button data-ex="querer">querer</button><button data-ex="poder">poder</button><button data-ex="jugar">jugar</button><button data-ex="pedir">pedir</button></div>
+    <div class="more">
+      <h3>Verben aus Lektion 11</h3>
+      <table>
+        <tr><th>e → ie</th><td>empezar, cerrar, pensar, preferir, entender, comenzar, despertarse</td></tr>
+        <tr><th>o → ue</th><td>dormir, volver, costar, soñar, recordar, morir, almorzar, acostarse</td></tr>
+        <tr><th>u → ue</th><td>jugar</td></tr>
+        <tr><th>e → i</th><td>pedir, servir, repetir, vestirse</td></tr>
+      </table>
+      <h3>Endungen (wie regelmässig)</h3>
+      <table>
+        <tr><th></th><th>-ar</th><th>-er</th><th>-ir</th></tr>
+        <tr><td>yo</td><td>-o</td><td>-o</td><td>-o</td></tr>
+        <tr><td>tú</td><td>-as</td><td>-es</td><td>-es</td></tr>
+        <tr><td>él</td><td>-a</td><td>-e</td><td>-e</td></tr>
+        <tr><td>nosotros</td><td>-amos</td><td>-emos</td><td>-imos</td></tr>
+        <tr><td>vosotros</td><td>-áis</td><td>-éis</td><td>-ís</td></tr>
+        <tr><td>ellos</td><td>-an</td><td>-en</td><td>-en</td></tr>
+      </table>
+      <h3>Reflexiv</h3>
+      <p>Pronomen vor das Verb: me, te, se, nos, os, se. Der Wechsel bleibt: me despierto, nos despertamos.</p>
+      <h3>Achtung</h3>
+      <p>Im Material steht bei pedir «e → ie». Richtig ist <b>e → i</b>: pido.</p>
+    </div>
+    <div class="keys" id="keys" aria-label="Sonderzeichen"><button class="key" data-c="á">á</button><button class="key" data-c="é">é</button><button class="key" data-c="í">í</button><button class="key" data-c="ó">ó</button><button class="key" data-c="ú">ú</button><button class="key" data-c="ñ">ñ</button></div>
+    <button class="tog" id="tog" aria-expanded="false">Alle Regeln</button>
+  </aside>
+  <main class="sheet">
+    <h1>Vokalwechsel üben</h1>
+    <p class="lead">Lektion 11, Unidad 6. Gruppe für Gruppe ausfüllen: Enter springt ins nächste Feld, nach dem letzten wird geprüft. Akzente zählen. Rot beschriftet sind die Personen im Stiefel, nur dort wechselt der Vokal.</p>
+    <div id="groups"></div>
+    <p class="note">Eigene Übung zu Lektion 11 (Aula internacional Plus 1, Unidad 6). Deine Eingaben bleiben nur in diesem Browser.</p>
+  </main>
+</div>
+<script>
+{
+const P=["yo","tú","él, ella","nosotros","vosotros","ellos, ellas"];
+const ST=[1,1,1,0,0,1];
+const EX={
+querer:"qu[ie]ro|qu[ie]res|qu[ie]re|queremos|queréis|qu[ie]ren",
+poder:"p[ue]do|p[ue]des|p[ue]de|podemos|podéis|p[ue]den",
+jugar:"j[ue]go|j[ue]gas|j[ue]ga|jugamos|jugáis|j[ue]gan",
+pedir:"p[i]do|p[i]des|p[i]de|pedimos|pedís|p[i]den"
+};
+// Gruppen: Titel, Regel, Verben [Infinitiv, Deutsch, Formen yo bis ellos]; [..] markiert den Wechsel
+const G=[
+{t:"Gruppe 1: e → ie",r:"Das betonte e wird zu ie. Muster: querer, quiero.",v:[
+["empezar","anfangen","emp[ie]zo|emp[ie]zas|emp[ie]za|empezamos|empezáis|emp[ie]zan"],
+["cerrar","schliessen","c[ie]rro|c[ie]rras|c[ie]rra|cerramos|cerráis|c[ie]rran"]]},
+{t:"Gruppe 2: o → ue",r:"Das betonte o wird zu ue. Muster: poder, puedo.",v:[
+["dormir","schlafen","d[ue]rmo|d[ue]rmes|d[ue]rme|dormimos|dormís|d[ue]rmen"],
+["volver","zurückkommen","v[ue]lvo|v[ue]lves|v[ue]lve|volvemos|volvéis|v[ue]lven"]]},
+{t:"Gruppe 3: u → ue",r:"Gibt es nur bei jugar. Mit Sport: jugar al fútbol.",v:[
+["jugar","spielen","j[ue]go|j[ue]gas|j[ue]ga|jugamos|jugáis|j[ue]gan"]]},
+{t:"Gruppe 4: e → i",r:"Nur bei -ir-Verben. Muster: pedir, pido.",v:[
+["servir","servieren","s[i]rvo|s[i]rves|s[i]rve|servimos|servís|s[i]rven"]]},
+{t:"Gruppe 5: Wechsel und Pronomen",r:"Erst das Pronomen (me, te, se, nos, os, se), dann das Verb mit Wechsel.",v:[
+["despertarse","aufwachen, e → ie","me desp[ie]rto|te desp[ie]rtas|se desp[ie]rta|nos despertamos|os despertáis|se desp[ie]rtan"],
+["acostarse","ins Bett gehen, o → ue","me ac[ue]sto|te ac[ue]stas|se ac[ue]sta|nos acostamos|os acostáis|se ac[ue]stan"],
+["vestirse","sich anziehen, e → i","me v[i]sto|te v[i]stes|se v[i]ste|nos vestimos|os vestís|se v[i]sten"]]}
+];
+// Gruppe 6: eigene Sätze [Satz mit ___, Infinitiv, Lösung]
+const L=[
+["La película ___ a las nueve.","empezar","emp[ie]za"],
+["Los sábados (nosotros) ___ a las doce de la noche.","acostarse","nos acostamos"],
+["¿A qué hora ___ (tú) normalmente?","despertarse","te desp[ie]rtas"],
+["Muchas plantas ___ en invierno.","morir","m[ue]ren"],
+["¿Qué ___ (vosotros), la playa o la montaña?","preferir","preferís"],
+["Este móvil ___ quinientos euros.","costar","c[ue]sta"],
+["Yo siempre ___ en el tren.","dormirse","me d[ue]rmo"],
+["(Nosotros) ___ mucho en el examen.","pensar","pensamos"]
+];
+const KEY="spa1-vokal-v1";
+let V={};
+try{V=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){V={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(V))}catch(e){}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const plain=s=>s.replace(/[\[\]]/g,"");
+const mark=s=>esc(s).replace(/\[/g,"<b>").replace(/\]/g,"</b>");
+const norm=s=>String(s).toLowerCase().replace(/[¿?¡!.,;:]/g," ").replace(/\s+/g," ").trim();
+const strip=s=>s.normalize("NFD").replace(/\p{M}/gu,"");
+const field=(id,ans,cls)=>`<input id="${id}" class="${cls||""}" data-a="${esc(plain(ans))}" data-m="${esc(ans)}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Antwort"><em class="sol" id="x${id}"></em>`;
+const actions=gi=>`<div class="act"><button class="btn main" data-g="${gi}" data-do="check">Prüfen</button><button class="btn" data-g="${gi}" data-do="show">Lösung zeigen</button><button class="btn" data-g="${gi}" data-do="clear">Leeren</button><span class="res" id="r${gi}" role="status"></span></div>`;
+
+function drawBoot(name){
+  const f=EX[name].split("|");
+  const pos=[[0,0],[0,60],[0,120],[150,0],[150,60],[150,120]];
+  const tsp=s=>esc(s).replace(/\[/g,'<tspan class="chg">').replace(/\]/g,"</tspan>");
+  const cells=f.map((s,k)=>{const [x,y]=pos[k];return `<rect x="${x+5}" y="${y+5}" width="140" height="50" rx="8" fill="var(--card)" stroke="var(--line)"/><text class="lab" x="${x+16}" y="${y+24}">${esc(P[k])}</text><text class="frm" x="${x+16}" y="${y+45}">${tsp(s)}</text>`}).join("");
+  $("#fig").innerHTML=`<svg viewBox="0 0 300 180" role="img" aria-label="Stiefel: yo, tú, él und ellos wechseln, nosotros und vosotros nicht">${cells}<path d="M2 2 H148 V118 H298 V178 H2 Z" fill="var(--rojo)" fill-opacity=".09" stroke="var(--rojo)" stroke-width="3" stroke-linejoin="round"/></svg>`;
+  for(const b of document.querySelectorAll("#exs button"))b.setAttribute("aria-pressed",String(b.dataset.ex===name));
+}
+function renderGroups(){
+  const gs=G.map((g,gi)=>`<section class="grp" id="g${gi}" data-g="${gi}"><h2>${esc(g.t)}</h2><p class="rule">${esc(g.r)}</p><div class="verbs">${g.v.map(([inf,de,forms])=>`<div class="verb"><h3>${esc(inf)}<small>${esc(de)}</small></h3>${forms.split("|").map((s,k)=>`<label class="row${ST[k]?" st":""}"><span>${esc(P[k])}</span>${field(inf+"-"+k,s)}</label>`).join("")}</div>`).join("")}</div>${actions(gi)}</section>`).join("");
+  const gi=G.length;
+  const lk=`<section class="grp" id="g${gi}" data-g="${gi}"><h2>Gruppe 6: Sätze ergänzen</h2><p class="rule">Gemischt. Erst die Person bestimmen: Liegt sie im Stiefel, wechselt der Vokal.</p><ol class="lk">${L.map(([s,inf,a],i)=>{const [pre,post]=s.split("___");return `<li><label>${esc(pre)}${field("s"+i,a,"inl")}${esc(post)} <span class="inf">(${esc(inf)})</span></label></li>`}).join("")}</ol>${actions(gi)}</section>`;
+  $("#groups").innerHTML=gs+lk;
+  for(const inp of document.querySelectorAll("#groups input"))if(V[inp.id])inp.value=V[inp.id];
+}
+function judge(inp){
+  const a=norm(inp.dataset.a),g=norm(inp.value);
+  if(!g)return "leer";
+  if(g===a)return "ok";
+  if(strip(g)===strip(a))return "akzent";
+  const m=a.match(/^(me|te|se|nos|os) (.+)$/);
+  if(m&&strip(g)===strip(m[2]))return "pronomen";
+  return "falsch";
+}
+const MSG={akzent:"Akzent fehlt: ",pronomen:"Pronomen fehlt: ",falsch:"Richtig: ",leer:"Fehlt: "};
+function check(gi){
+  const ins=[...document.querySelectorAll(`#g${gi} input`)];
+  let ok=0;
+  for(const inp of ins){
+    const k=judge(inp),sol=document.getElementById("x"+inp.id);
+    inp.classList.remove("ok","no","shown");sol.classList.remove("info");
+    if(k==="ok"){ok++;inp.classList.add("ok");sol.innerHTML=""}
+    else{inp.classList.add("no");sol.innerHTML=MSG[k]+mark(inp.dataset.m)}
+  }
+  const r=$("#r"+gi);
+  r.textContent=ok===ins.length?`Alle ${ok} richtig. Perfekt.`:`${ok} von ${ins.length} richtig`;
+  r.classList.toggle("all",ok===ins.length);
+}
+function show(gi){
+  for(const inp of document.querySelectorAll(`#g${gi} input`)){
+    inp.value=inp.dataset.a;V[inp.id]=inp.value;
+    inp.classList.remove("ok","no");inp.classList.add("shown");
+    const sol=document.getElementById("x"+inp.id);
+    if(inp.dataset.m.includes("[")){sol.classList.add("info");sol.innerHTML="Wechsel: "+mark(inp.dataset.m)}else{sol.innerHTML=""}
+  }
+  save();
+  const r=$("#r"+gi);r.textContent="Lösung eingeblendet";r.classList.remove("all");
+}
+function clear(gi){
+  for(const inp of document.querySelectorAll(`#g${gi} input`)){
+    inp.value="";delete V[inp.id];inp.classList.remove("ok","no","shown");
+    const sol=document.getElementById("x"+inp.id);sol.innerHTML="";sol.classList.remove("info");
+  }
+  save();
+  const r=$("#r"+gi);r.textContent="";r.classList.remove("all");
+  const first=$(`#g${gi} input`);if(first)first.focus();
+}
+
+let last=null;
+document.addEventListener("focusin",e=>{if(e.target.tagName==="INPUT")last=e.target});
+$("#groups").addEventListener("input",e=>{
+  const inp=e.target;if(inp.tagName!=="INPUT")return;
+  V[inp.id]=inp.value;save();
+  if(inp.classList.contains("shown")||inp.classList.contains("ok")||inp.classList.contains("no")){inp.classList.remove("ok","no","shown");const sol=document.getElementById("x"+inp.id);sol.innerHTML="";sol.classList.remove("info")}
+});
+$("#groups").addEventListener("keydown",e=>{
+  if(e.key!=="Enter"||e.target.tagName!=="INPUT")return;
+  e.preventDefault();
+  const sec=e.target.closest(".grp"),ins=[...sec.querySelectorAll("input")],i=ins.indexOf(e.target);
+  if(i<ins.length-1)ins[i+1].focus();else check(+sec.dataset.g);
+});
+$("#groups").addEventListener("click",e=>{
+  const b=e.target.closest("[data-do]");if(!b)return;
+  const gi=+b.dataset.g;
+  if(b.dataset.do==="check")check(gi);else if(b.dataset.do==="show")show(gi);else clear(gi);
+});
+$("#rules").addEventListener("pointerdown",e=>{if(e.target.closest(".key"))e.preventDefault()});
+$("#rules").addEventListener("click",e=>{
+  const k=e.target.closest(".key");
+  if(k){if(last){const a=last.selectionStart??last.value.length,b=last.selectionEnd??a;last.value=last.value.slice(0,a)+k.dataset.c+last.value.slice(b);last.focus();last.setSelectionRange(a+1,a+1);last.dispatchEvent(new Event("input",{bubbles:true}))}return}
+  const x=e.target.closest("[data-ex]");
+  if(x){drawBoot(x.dataset.ex);return}
+  if(e.target.closest("#tog")){const r=$("#rules"),open=r.classList.toggle("open");$("#tog").setAttribute("aria-expanded",String(open));$("#tog").textContent=open?"Weniger Regeln":"Alle Regeln"}
+});
+
+function start(data){
+  if(data&&data.v&&typeof data.v==="object")Object.assign(V,data.v);
+  drawBoot("querer");renderGroups();
+}
+window.claude?.hot?.snapshot?.(()=>({v:V}));
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
