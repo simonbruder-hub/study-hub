@@ -46,8 +46,10 @@ sind erledigt, offen ist nur noch die Prüfung.
 
 ## Üben
 
-- [luecken.html](luecken.html): 42 Lückentexte zu allen Themen der Lektionen 1 bis 11 im Stil der Prüfung. Regeln
-  ein- und ausblenden, Wortkasten, «Meine Fehler» und Probeprüfung mit Note (im Browser öffnen, keine Tokens).
+- [luecken.html](luecken.html): 54 Aufgaben zu allen Themen der Lektionen 1 bis 11 im Stil der Probeprüfung auf
+  Moodle: kurze Sätze, die Auswahl in der Anweisung, Infinitiv, Person oder Wort auf Englisch in Klammern nach der
+  Lücke, Zeichnungen für Kleidung und Farben. Regeln ein- und ausblenden, «Meine Fehler» und Probeprüfung mit Note
+  (im Browser öffnen, keine Tokens).
 - [quiz.html](quiz.html): Quiz zu allen Themen, wertet sofort aus und merkt sich deine Fehler (im Browser öffnen,
   braucht kein Internet und keine Tokens). Runde wählen, «Nur meine Fehler» wiederholt gezielt die Schwachstellen.
 - [02_uebungen/2026-12-10_L11_vokalwechsel.html](02_uebungen/2026-12-10_L11_vokalwechsel.html): Verben mit

@@ -14,6 +14,9 @@ Simon im Chat zeigt, nur als Vorlage für Niveau und Aufgabentyp nutzen und nie 
 (10 Minuten), Teil 2 Leseverstehen, Grammatik und Wortschatz (50 Minuten). Aufgabentypen wie im Repaso der Lektion 11:
 Lücken (ser, estar, hay; muy, mucho; Possessiva; gustar mit Pronomen; Verbformen), Fragen zu Angaben bilden, Uhrzeit
 ausschreiben, Bilder beschreiben (Wetter, Kleidung, Tagesablauf), Familie zuordnen, Dialog im Laden ergänzen.
+Die Probeprüfung zeigt zudem: Zahlen in Buchstaben, Berufe männlich oder weiblich, Präpositionen im Tagesablauf,
+Aktivitäten zu Bildern (Infinitiv), Vorstellung mit Verbliste, Kleidung und Farben zu einem Bild. Jede Lücke hat
+einen Hinweis: Auswahl in der Anweisung oder Klammer mit Infinitiv, Person oder Wort auf Englisch.
 
 ## Quiz-Modus (Tokens sparen)
 
@@ -50,6 +53,9 @@ Nach 10 bis 15 Fragen einen neuen Chat vorschlagen: lange Chats kosten bei jeder
 - Deutsch erklären, Beispiele auf Spanisch, kurz. Kein scharfes S, keine Gedankenstriche.
 - Neue Übungen nach `02_uebungen/<datum>_<thema>.md`, die Lösung mit demselben Namen nach `03_loesungen/`.
 - Neue Fragen für das Quiz im Fragenkatalog von `quiz.html` ergänzen (Format steht dort oben).
-- Neue Lückentexte im Katalog `E` von `luecken.html` ergänzen (Format steht dort), nur eigene Texte. Für Lückentexte
-  und Probeprüfungen zuerst auf `luecken.html` verweisen: kostet keine Tokens.
+- Neue Lückentexte im Katalog `E` von `luecken.html` ergänzen (Format steht dort), nur eigene Texte. Stil wie die
+  Probeprüfung auf Moodle: jede Lücke mit eindeutigem Hinweis (Auswahl in der Anweisung wie «es / son / está / hay»,
+  Klammer direkt nach der Lücke mit Infinitiv, Person oder Wort auf Englisch, Bild oder Beispiel), kurze Sätze,
+  höchstens 8 Lücken. Bei geänderten Lücken `CV` erhöhen. Für Lückentexte und Probeprüfungen zuerst auf
+  `luecken.html` verweisen: kostet keine Tokens.
 - Das Repo ist öffentlich: keine persönlichen Daten, keine Originale der Dozentin.
