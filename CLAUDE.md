@@ -36,6 +36,7 @@ Semesterplaner ist Vue 3.
 | `src/planer/`, `web/planer/`, `scripts/planer-daten.mjs` | Semesterplaner (Vue, eigene Typprüfung `src/planer/tsconfig.json`), seine Seite, Stundenpläne holen; Doku `docs/SEMESTERPLANER.md` |
 | `docs/ARCHITEKTUR.md` | 1 Inhalte, 2 Relationen, 3 Ablage, 4 Frontend, 5 nächste Aufgaben |
 | `tests/e2e/` | Playwright gegen Demo-Build (`dist/demo`) und Produktions-Build ohne Supabase (`dist/app`) |
+| `faecher/` | Lernstoff pro Fach in eigenen Worten, ohne Build: Spanisch A1 mit Zusammenfassungen, Übungen, Quiz (`quiz.html`) und Lückentexten (`luecken.html`); Regeln für den Tutor in `faecher/<fach>/CLAUDE.md` |
 
 ## Befehle
 
